@@ -699,6 +699,58 @@
   .ticker{line-height:22px;font-size:15px;}
   #modalLogin{cursor:default;}
   @media (max-width:860px){#modalLogin{gap:0;padding:0;}.login-lado{padding:26px 22px 8px;}.login-form{width:100%;padding:16px 16px 32px;}.login-box{transform:none;}}
+
+  /* ======= check-in dinâmico ======= */
+  #page-checkin{--ev:var(--vinho);}
+  .evpick-btn{position:relative;overflow:hidden;isolation:isolate;min-height:120px;}
+  .evpick.com-img .evpick-btn{border-color:transparent;color:#fff;}
+  .evpick.com-img .evpick-btn::before{content:"";position:absolute;inset:-40px;z-index:-2;background:var(--ev-img) center/cover;filter:blur(30px) saturate(1.3);transform:scale(1.1);animation:deriva 24s ease-in-out infinite alternate;}
+  .evpick.com-img .evpick-btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,6,8,.82) 0%,rgba(12,6,8,.55) 55%,rgba(12,6,8,.35) 100%);}
+  @keyframes deriva{from{transform:scale(1.1) translateX(-2%)}to{transform:scale(1.25) translateX(3%)}}
+  .evpick.com-img .evpick-btn img{width:92px;height:92px;border:2px solid rgba(255,255,255,.9);border-radius:6px;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);}
+  .evpick.com-img .evpick-txt small,.evpick.com-img .evpick-meta{color:rgba(255,255,255,.75);}
+  .evpick.com-img .evpick-txt b{font-size:28px;}
+  .evpick.com-img .evpick-troca{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08);}
+  .evpick.com-img .evpick-btn:hover .evpick-troca{background:rgba(255,255,255,.16);}
+  .checkin-top{grid-template-columns:1fr 1fr;}
+  .ctx-card{order:-1;grid-column:1/-1;}
+  .ring .val{stroke:var(--ev);transition:stroke-dashoffset 1s var(--ease),stroke .6s;}
+  .stat-card:nth-child(3) .num{color:var(--ev);}
+  [data-theme=dark] .stat-card:nth-child(3) .num{color:var(--vinho-3);}
+  .seg{gap:10px;}
+  .seg button{position:relative;overflow:hidden;height:auto;min-height:52px;padding:8px 16px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;}
+  .seg button .cl{display:flex;align-items:center;gap:6px;font-weight:600;}
+  .seg button .cq{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .seg button i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--ev);transition:width .8s var(--ease);}
+  .seg button.on{background:var(--ev);border-color:var(--ev);}
+  .seg button.on .cq{color:rgba(255,255,255,.78);}
+  .seg button.on i{background:rgba(255,255,255,.75);}
+  .seg button .hoje{margin-left:2px;}
+  .seg button:not(.on) .hoje{background:var(--ev);color:#fff;}
+  .ritmo-card{padding:18px 22px;display:flex;flex-direction:column;gap:10px;}
+  .ritmo-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:var(--muted);}
+  .ritmo-h b{font-size:15px;color:var(--ink);font-weight:600;}
+  .ritmo-bars{flex:1;min-height:86px;display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;}
+  .ritmo-bars span{position:relative;height:var(--h);background:color-mix(in srgb,var(--ev) 55%,transparent);border-radius:3px 3px 0 0;transform-origin:bottom;animation:cresce .6s var(--ease) both;animation-delay:var(--d);}
+  .ritmo-bars span.zero{background:var(--line-2);}
+  .ritmo-bars span.agora{background:var(--ev);}
+  .ritmo-bars span.agora::after{content:"";position:absolute;top:-10px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--ev);animation:ping2 1.8s infinite;}
+  @keyframes ping2{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ev) 60%,transparent)}80%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .ritmo-bars em{position:absolute;top:-18px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  @keyframes cresce{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .ritmo-pe{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+  .ritmo-bars{padding-top:30px;min-height:116px;}
+  .ritmo-bars span.agora em{top:-30px;}
+  [data-theme=dark] #page-checkin{--ev-l:color-mix(in srgb,var(--ev) 62%,white 38%);}
+  [data-theme=dark] .ring .val,[data-theme=dark] .ritmo-bars span.agora{stroke:var(--ev-l);background:var(--ev-l);}
+  [data-theme=dark] .ritmo-bars span:not(.zero):not(.agora){background:color-mix(in srgb,var(--ev-l) 55%,transparent);}
+  [data-theme=dark] .seg button i{background:var(--ev-l);}
+  #page-checkin .btn-check.pending{background:var(--ev);transition:background-color .6s,transform .15s;}
+  #page-checkin .btn-check.pending:hover{background:color-mix(in srgb,var(--ev) 82%,black);}
+  #page-checkin .row.kb{box-shadow:inset 3px 0 0 var(--ev);background:color-mix(in srgb,var(--ev) 9%,transparent);}
+  .ritmo-pe #ritmoTotal{color:var(--ink-2);font-weight:500;}
+  @media (max-width:1000px){.checkin-top{grid-template-columns:1fr;}}
+  @media (max-width:860px){.evpick.com-img .evpick-btn img{width:64px;height:64px;}.evpick.com-img .evpick-txt b{font-size:19px;}.evpick-btn{min-height:0;}.ritmo-card{display:none;}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -848,6 +900,11 @@
             </div>
             <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div></div>
           </div>
+        </div>
+        <div class="card ritmo-card">
+          <div class="ritmo-h"><b>Ritmo da fila</b><span id="ritmoUlt">sem retiradas ainda</span></div>
+          <div class="ritmo-bars" id="ritmoBars"></div>
+          <div class="ritmo-pe"><span>há 60 min</span><span id="ritmoTotal"></span><span>agora</span></div>
         </div>
         <div class="card ctx-card">
           <div class="field">
@@ -1270,7 +1327,13 @@ function renderCultoChips(){
   const hoje = cultoDeHoje(ev);
   const opts = [...sel.options].filter(o=>o.value);
   if(!opts.length){ box.innerHTML = '<span class="muted-empty">Nenhum culto cadastrado neste evento.</span>'; return; }
-  box.innerHTML = opts.map(o=>`<button type="button" data-c="${o.value}" class="${o.value===sel.value?'on':''}">${escapeHtml(o.textContent)}${hoje&&hoje.id===o.value?'<span class="hoje">HOJE</span>':''}</button>`).join('');
+  const parts = ev ? loadParticipantes().filter(p=>p.eventoId===ev.id) : [], ck = loadCheckins();
+  box.innerHTML = opts.map(o=>{
+    const esc = parts.filter(p=>!p.cultoIds||p.cultoIds.includes(o.value));
+    const ret = esc.filter(p=>ck[checkinKey(ev.id,o.value,p.id)]).length;
+    const pc = esc.length ? Math.round(ret/esc.length*100) : 0;
+    return `<button type="button" data-c="${o.value}" class="${o.value===sel.value?'on':''}"><span class="cl">${escapeHtml(o.textContent)}${hoje&&hoje.id===o.value?'<span class="hoje">HOJE</span>':''}</span><span class="cq">${ret}/${esc.length}</span><i style="--p:${pc}%"></i></button>`;
+  }).join('');
   box.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{
     sel.value = b.dataset.c; kbIndex = -1;
     box.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
@@ -1471,10 +1534,69 @@ document.getElementById('fileCartaz').addEventListener('change', e=>{
 });
 
 /* ---------- seletor de evento ---------- */
+
+/* ---------- ritmo da fila ---------- */
+function renderRitmo(eventoId, cultoId){
+  const box = document.getElementById('ritmoBars'); if(!box) return;
+  const agora = Date.now(), B = 12, passo = 5*60000;
+  const baldes = Array(B).fill(0);
+  const hist = loadHistorico().filter(h=>h.eventoId===eventoId && h.cultoId===cultoId && h.acao==='checkin');
+  hist.forEach(h=>{ const idade = agora - new Date(h.data); if(idade>=0 && idade < B*passo) baldes[B-1-Math.floor(idade/passo)]++; });
+  const mx = Math.max(1, ...baldes);
+  box.innerHTML = baldes.map((v,i)=>`<span title="${v} retirada(s)" style="--h:${Math.max(v?10:3, v/mx*100)}%;--d:${i*25}ms" class="${v?'':'zero'} ${i===B-1?'agora':''}"><em>${v||''}</em></span>`).join('');
+  const hora = baldes.reduce((a,b)=>a+b,0);
+  document.getElementById('ritmoTotal').textContent = hora ? `${hora} na última hora` : '';
+  const ck = loadCheckins(), pref = eventoId+'__'+cultoId+'__';
+  let ult = 0; Object.keys(ck).forEach(k=>{ if(k.startsWith(pref)){ const t = +new Date(ck[k]); if(t>ult) ult = t; } });
+  document.getElementById('ritmoUlt').textContent = ult ? `última retirada ${tempoAtras(new Date(ult).toISOString())==='agora'?'agora mesmo':'há '+tempoAtras(new Date(ult).toISOString())}` : 'sem retiradas ainda';
+}
+setInterval(()=>{ if(document.getElementById('page-checkin').classList.contains('active')) renderRitmo(document.getElementById('selEvento').value, document.getElementById('selCulto').value); }, 30000);
+
+/* ---------- cor do evento a partir do cartaz ---------- */
+const _corCache = {};
+function corDoCartaz(src){
+  if(_corCache[src]) return Promise.resolve(_corCache[src]);
+  return new Promise(ok=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const c = document.createElement('canvas'); c.width = 40; c.height = 40;
+      const x = c.getContext('2d'); x.drawImage(img,0,0,40,40);
+      const d = x.getImageData(0,0,40,40).data;
+      let best = null, bs = -1; const caixas = {};
+      for(let i=0;i<d.length;i+=4){
+        const r=d[i], g=d[i+1], b=d[i+2], mx=Math.max(r,g,b), mn=Math.min(r,g,b), sat = mx ? (mx-mn)/mx : 0;
+        if(mx<35 || mx>245 && sat<.15) continue;
+        const k = (r>>5)+'-'+(g>>5)+'-'+(b>>5);
+        const cx = caixas[k] || (caixas[k] = {n:0,r:0,g:0,b:0,s:0});
+        cx.n++; cx.r+=r; cx.g+=g; cx.b+=b; cx.s+=sat;
+      }
+      Object.values(caixas).forEach(cx=>{ const sc = cx.n * (.35 + cx.s/cx.n); if(sc>bs){ bs = sc; best = cx; } });
+      let cor = '#7d1d2c';
+      if(best){
+        let [h,s,l] = rgbHsl(best.r/best.n, best.g/best.n, best.b/best.n);
+        s = Math.min(.75, Math.max(.35, s)); l = Math.min(.36, Math.max(.24, l));
+        cor = `hsl(${Math.round(h*360)} ${Math.round(s*100)}% ${Math.round(l*100)}%)`;
+      }
+      _corCache[src] = cor; ok(cor);
+    };
+    img.onerror = ()=>ok('#7d1d2c');
+    img.src = src;
+  });
+}
+function rgbHsl(r,g,b){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b); let h=0, s=0; const l=(mx+mn)/2;
+  if(mx!==mn){ const d=mx-mn; s = l>.5 ? d/(2-mx-mn) : d/(mx+mn); h = mx===r ? (g-b)/d+(g<b?6:0) : mx===g ? (b-r)/d+2 : (r-g)/d+4; h/=6; } return [h,s,l]; }
+function aplicarCorEvento(ev){
+  const pg = document.getElementById('page-checkin'), pick = document.getElementById('evPick');
+  if(ev && ev.cartaz){
+    pick.style.setProperty('--ev-img', `url("${ev.cartaz}")`); pick.classList.add('com-img');
+    corDoCartaz(ev.cartaz).then(c=>{ pg.style.setProperty('--ev', c); });
+  } else { pick.classList.remove('com-img'); pick.style.removeProperty('--ev-img'); pg.style.removeProperty('--ev'); }
+}
 function renderEvPick(){
   const evs = loadConfig().eventos, sel = document.getElementById('selEvento');
   const cur = evs.find(e=>e.id===sel.value), parts = loadParticipantes();
   const meta = ev=>{ const n = parts.filter(p=>p.eventoId===ev.id).length; return `${ev.cultos.length} ${ev.cultos.length===1?'culto':'cultos'} · ${n} ${n===1?'pessoa':'pessoas'} na equipe`; };
+  aplicarCorEvento(cur);
   document.getElementById('evPickNome').textContent = cur ? cur.nome : 'Nenhum evento cadastrado';
   document.getElementById('evPickMeta').textContent = cur ? meta(cur) : 'Cadastre o primeiro em Eventos';
   const ph = document.getElementById('evPickPh');
@@ -1685,6 +1807,8 @@ function renderCheckinList(opts){
   const chave = eventoId+'|'+cultoId;
   if(opts.acao==='check' && pct===100 && total>0 && _ultimoPct[chave]!==100) confete();
   _ultimoPct[chave] = pct;
+  renderRitmo(eventoId, cultoId);
+  if(opts.acao || opts.flash || opts.chips) renderCultoChips();
   document.getElementById('tabTodos').textContent = total;
   document.getElementById('tabFaltam').textContent = faltam;
   document.getElementById('tabFeitos').textContent = retiraram;
@@ -1780,7 +1904,7 @@ function registrarCheckin(pid, action){
     historico.unshift({data:new Date().toISOString(), participante:p.nome, eventoId, cultoId, acao:'desfeito'});
     saveHistorico(historico);
     toast(`Retirada de ${escapeHtml(p.nome.split(' ')[0])} desfeita`, {html:true, icone:'undo'});
-    renderCheckinList();
+    renderCheckinList({chips:true});
   }
 }
 function linhasVisiveis(){ return [...document.querySelectorAll('#checkinList .row')]; }
