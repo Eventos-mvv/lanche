@@ -7,7 +7,7 @@
 <title>Gestão de Eventos · MVV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gestor_tema')||'light';}catch(e){}</script>
 <style>
   :root{
@@ -24,7 +24,7 @@
     --shadow-lg:0 30px 80px -20px rgba(27,18,21,.35);
     --r-xl:20px; --r-lg:14px; --r:10px;
     --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
-    --mono:"Plus Jakarta Sans",system-ui,sans-serif; --display:"Plus Jakarta Sans",system-ui,sans-serif; --code:ui-monospace,"Cascadia Mono","Segoe UI Mono",Consolas,monospace;
+    --mono:"IBM Plex Sans",system-ui,sans-serif; --display:"IBM Plex Sans",system-ui,sans-serif; --code:"IBM Plex Mono",ui-monospace,"Cascadia Mono","Segoe UI Mono",Consolas,monospace;
     --text:var(--ink); --text-muted:var(--muted); --border:var(--line); --green:var(--ok);
     color-scheme:light;
   }
@@ -42,7 +42,7 @@
   }
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;}
-  body{margin:0;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .3s;}
+  body{margin:0;font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .3s;}
   button,input,select{font:inherit;color:inherit;}
   svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   :focus-visible{outline:2px solid var(--vinho-3);outline-offset:2px;}
@@ -482,6 +482,137 @@
     .cards-mobile td.actions{text-align:left;padding-top:8px;margin-left:-8px;}
     .cards-mobile tbody tr:hover td{background:none;}
   }
+
+  /* ======= v3 · visual sóbrio, sem cara de template ======= */
+  :root{--r-xl:8px;--r-lg:8px;--r:6px;--shadow:none;--shadow-sm:none;--shadow-lg:0 20px 50px -20px rgba(20,10,13,.35);
+    --bg:#f4f2f1;--line:#dfd9d7;--line-2:#ebe7e5;}
+  [data-theme=dark]{--bg:#121011;--surface:#1a1718;--surface-2:#1f1b1c;--line:#2f2a2b;--line-2:#262223;}
+  body{font-size:15px;}
+  .content{max-width:none;padding:12px 40px 64px;}
+  .list,.table-wrap,.list-tools,.checkin-top,.kpis,.dash,.hero,.toolbar,.search-wrap,.inf-grupo,.panel-cards,#eventosList,.kb-help{max-width:none;}
+  .appbar{padding:0 40px;}
+  .page.active > *{animation:entra .25s ease both;animation-delay:0s!important;}
+  @keyframes entra{from{opacity:0}to{opacity:1}}
+  .eyebrow{display:none;}
+  .page-head{margin:14px 0 20px;}
+  h2.page-title{font-size:28px;font-weight:600;letter-spacing:-.012em;}
+  .card,.kpi,.list,.table-wrap,.evento-card,.panel-card,.inf-scroll,.modal,.cmdk-box{box-shadow:none;}
+  .kpi:hover,.evento-card:hover{transform:none;box-shadow:none;}
+  .evento-card:hover .ev-capa img{transform:none;}
+  /* menu */
+  .sidebar::before{display:none;}
+  .sidebar{background:#1a1013;}
+  .brand-mark{border-radius:6px;background:var(--vinho);box-shadow:none;font-weight:700;font-size:13px;letter-spacing:.02em;}
+  .brand strong{font-weight:600;}
+  .nav-heading{font-weight:500;letter-spacing:.06em;color:#8a7a7e;}
+  .nav-single,.nav-item{border-radius:6px;}
+  .nav-single.active,.nav-item.active{background:rgba(255,255,255,.08);}
+  .nav-single.active::before,.nav-item.active::before{box-shadow:none;left:-12px;}
+  .side-search{border-radius:6px;}
+  /* botões e campos */
+  .btn{border-radius:6px;height:40px;font-weight:500;}
+  .btn-primary{background:var(--vinho);border-color:var(--vinho);box-shadow:none;font-weight:600;}
+  .btn-primary:hover{background:var(--vinho-ink);border-color:var(--vinho-ink);}
+  [data-theme=dark] .btn-primary:hover{background:var(--vinho-2);}
+  select,input[type=text],input[type=email],input[type=password],input[type=date],input[type=search]{border-radius:6px;}
+  select:focus,input:focus{box-shadow:0 0 0 3px var(--vinho-soft);}
+  .search-wrap input{height:48px;border-radius:6px;box-shadow:none;}
+  .icon-btn{border-radius:6px;}
+  .avatar-user{border-radius:6px;}
+  .avatar-user b{border-radius:4px;background:var(--vinho);}
+  /* painel */
+  .hero{background:var(--vinho);border-radius:8px;box-shadow:none;padding:28px 32px;}
+  .hero::before{display:none;}
+  .hero h2{font-weight:600;letter-spacing:-.015em;font-size:clamp(26px,2.6vw,34px);}
+  .hero .btn{-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .ev-pill{border-radius:4px;background:rgba(0,0,0,.25);}
+  .ev-pill i{box-shadow:none;}
+  .hero-cartaz{transform:translateY(-50%);border-radius:6px;border-width:2px;}
+  .hero:hover .hero-cartaz{transform:translateY(-50%);}
+  .kpis{gap:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;}
+  .kpi{border:0;border-radius:0;border-right:1px solid var(--line-2);padding:20px 22px;}
+  .kpi:last-child{border-right:0;}
+  .kpi .ico{display:none;}
+  .kpi .num{font-size:32px;font-weight:600;letter-spacing:-.015em;}
+  .kpi .label{margin-top:4px;}
+  .card-h{padding:16px 20px 4px;}
+  .card-h h3{font-weight:600;}
+  .bar-track{border-radius:2px;height:10px;}
+  .bar-track .b1,.bar-track .b2{border-radius:2px;}
+  .bar-track .b2{background:var(--vinho);}
+  .feed .dot{box-shadow:none;}
+  .team{border-radius:6px;font-weight:500;}
+  .team b{border-radius:4px;}
+  .age{border-radius:6px;}
+  .age .n{font-weight:600;}
+  /* check-in */
+  .checkin-top{grid-template-columns:minmax(380px,1fr) 2fr;}
+  .ring .val{filter:none;stroke:var(--vinho);}
+  .ring.full .val{filter:none;}
+  .ring circle{stroke-width:9;}
+  .ring-center .progress-pct,.stat-card .num,.panel-card .num{font-weight:600;letter-spacing:-.015em;}
+  .seg button{border-radius:6px;height:40px;font-weight:500;background:var(--surface);}
+  .seg button.on{background:var(--vinho);border-color:var(--vinho);color:#fff;box-shadow:none;}
+  .seg button .hoje{border-radius:3px;background:rgba(255,255,255,.22);font-family:var(--display);font-weight:600;}
+  .seg button:not(.on) .hoje{background:var(--vinho-soft);color:var(--vinho-ink);}
+  .tabs{border-radius:6px;padding:3px;}
+  .tabs button{border-radius:4px;font-weight:500;}
+  .tabs button b{border-radius:3px;}
+  .row{padding:12px 20px;}
+  .avatar{border-radius:50%;}
+  .who .avatar,.cmdk-it .avatar{border-radius:50%;}
+  .btn-check,.btn-undo{border-radius:6px;}
+  .btn-check.pending{background:var(--vinho);box-shadow:none;}
+  .btn-check.pending:hover{background:var(--vinho-ink);box-shadow:none;}
+  .empty-state .em-ico{border-radius:8px;}
+  .tag{border-radius:4px;}
+  /* seletor de evento */
+  .evpick{position:relative;z-index:45;margin-bottom:16px;}
+  .evpick [hidden]{display:none!important;}
+  .evpick-btn{width:100%;display:flex;align-items:center;gap:18px;padding:14px 20px 14px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:left;cursor:pointer;transition:border-color .15s;}
+  .evpick-btn:hover,.evpick.open .evpick-btn{border-color:var(--vinho-3);}
+  .evpick-btn img,.evpick-ph{width:72px;height:72px;border-radius:6px;object-fit:cover;object-position:top;flex:none;border:1px solid var(--line);}
+  .evpick-ph{display:grid;place-items:center;background:var(--vinho-soft);color:var(--vinho-ink);font-weight:600;font-size:20px;}
+  .evpick-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .evpick-txt small{font-size:12.5px;color:var(--muted);font-weight:500;}
+  .evpick-txt b{font-size:24px;font-weight:600;letter-spacing:-.012em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .evpick-meta{font-size:13.5px;color:var(--muted);margin-top:2px;}
+  .evpick-troca{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:6px;border:1px solid var(--line);font-size:13.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;}
+  .evpick.open .evpick-troca svg{transform:rotate(180deg);}
+  .evpick-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;display:none;max-height:min(520px,70vh);overflow-y:auto;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-lg);}
+  .evpick.open .evpick-menu{display:block;animation:fundo .15s ease;}
+  .evpick-op{width:100%;display:flex;align-items:center;gap:16px;padding:10px 12px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer;}
+  .evpick-op:hover,.evpick-op:focus-visible{background:var(--surface-2);outline:0;}
+  .evpick-op.on{background:var(--vinho-soft);}
+  .evpick-op img,.evpick-op .evpick-ph{width:56px;height:56px;}
+  .evpick-op b{font-size:17px;}
+  .evpick-op .ok{margin-left:auto;color:var(--vinho-3);}
+  /* eventos e infantil */
+  .ev-capa{height:280px;}
+  .ev-capa img{filter:none;}
+  .capa-btn{border-radius:6px;}
+  .ev-capa.vazia .ci{border-radius:8px;}
+  .inf-grupo h3{font-weight:600;}
+  .inf-grupo h3::before{border-radius:6px;background:hsl(var(--h) 45% 45%);box-shadow:none;font-family:var(--display);}
+  /* janelas, busca, aviso */
+  .modal{border-radius:10px;}
+  .modal h3,.login-box h3{font-weight:600;letter-spacing:-.012em;}
+  .modal-overlay,.cmdk{-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .cmdk-box{border-radius:10px;}
+  .cmdk-it{border-radius:6px;}
+  .toast{border-radius:8px;}
+  /* login */
+  .login-lado{background:var(--vinho-ink);}
+  .login-lado::before,.login-lado::after,.floaters{display:none;}
+  .login-lado h2{font-weight:600;letter-spacing:-.02em;}
+  .login-box{animation:none;}
+  #btnLogin{border-radius:6px;}
+  @media (max-width:1000px){.checkin-top{grid-template-columns:1fr;} .kpi:nth-child(2){border-right:0;} .kpi:nth-child(-n+2){border-bottom:1px solid var(--line-2);}}
+  @media (max-width:860px){
+    .content{padding:4px 14px 48px;} .appbar{padding:0 14px;}
+    .evpick-btn{gap:12px;padding:10px;} .evpick-btn img,.evpick-btn .evpick-ph{width:56px;height:56px;}
+    .evpick-txt b{font-size:18px;} .evpick-troca{padding:0;border:0;font-size:0;gap:0;} .evpick-troca svg{width:20px;height:20px;}
+  }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -561,7 +692,6 @@
     <section class="page" id="page-painel">
       <h2 class="page-title" hidden>Painel</h2>
       <div class="hero">
-        <div class="hero-orb"></div>
         <img class="hero-cartaz" id="heroCartaz" alt="" hidden>
         <div class="ev-pill" id="heroEvento"><i></i><span>Sem evento</span></div>
         <div class="eyebrow" id="heroData"></div>
@@ -609,6 +739,15 @@
         <div><div class="eyebrow">Lanches · ao vivo</div><h2 class="page-title">Check-in de lanches</h2></div>
       </div>
 
+      <select id="selEvento" class="sr-select" tabindex="-1" aria-hidden="true"></select>
+      <div class="evpick" id="evPick">
+        <button type="button" class="evpick-btn" id="evPickBtn" aria-haspopup="listbox" aria-expanded="false">
+          <img id="ctxCartaz" alt="" hidden><span class="evpick-ph" id="evPickPh">—</span>
+          <span class="evpick-txt"><small>Evento</small><b id="evPickNome">—</b><span class="evpick-meta" id="evPickMeta"></span></span>
+          <span class="evpick-troca">Trocar evento <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+        </button>
+        <div class="evpick-menu" id="evPickMenu" role="listbox" aria-label="Escolher evento"></div>
+      </div>
       <div class="checkin-top">
         <div class="card ring-card">
           <div class="ring" id="ring">
@@ -625,10 +764,6 @@
           </div>
         </div>
         <div class="card ctx-card">
-          <div class="field">
-            <label for="selEvento">Evento</label>
-            <div class="ctx-ev"><img id="ctxCartaz" alt="" hidden><select id="selEvento"></select></div>
-          </div>
           <div class="field">
             <label>Culto</label>
             <select id="selCulto" class="sr-select" tabindex="-1" aria-hidden="true"></select>
@@ -1245,7 +1380,44 @@ document.getElementById('fileCartaz').addEventListener('change', e=>{
   const f = e.target.files[0]; e.target.value = '';
   if(f && _cartazAlvo) salvarCartaz(_cartazAlvo, f, document.querySelector(`[data-capa="${_cartazAlvo}"]`));
 });
+
+/* ---------- seletor de evento ---------- */
+function renderEvPick(){
+  const evs = loadConfig().eventos, sel = document.getElementById('selEvento');
+  const cur = evs.find(e=>e.id===sel.value), parts = loadParticipantes();
+  const meta = ev=>{ const n = parts.filter(p=>p.eventoId===ev.id).length; return `${ev.cultos.length} ${ev.cultos.length===1?'culto':'cultos'} · ${n} ${n===1?'pessoa':'pessoas'} na equipe`; };
+  document.getElementById('evPickNome').textContent = cur ? cur.nome : 'Nenhum evento cadastrado';
+  document.getElementById('evPickMeta').textContent = cur ? meta(cur) : 'Cadastre o primeiro em Eventos';
+  const ph = document.getElementById('evPickPh');
+  ph.hidden = !!(cur && cur.cartaz); ph.textContent = cur ? iniciais2(cur.nome) : '—';
+  const menu = document.getElementById('evPickMenu');
+  menu.innerHTML = evs.slice().reverse().map(ev=>`<button type="button" role="option" aria-selected="${ev.id===sel.value}" class="evpick-op ${ev.id===sel.value?'on':''}" data-ev="${ev.id}">
+      ${ev.cartaz?`<img src="${ev.cartaz}" alt="">`:`<span class="evpick-ph">${iniciais2(ev.nome)}</span>`}
+      <span class="evpick-txt"><b>${escapeHtml(ev.nome)}</b><span class="evpick-meta">${meta(ev)}</span></span>
+      ${ev.id===sel.value?'<svg class="i ok" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>':''}
+    </button>`).join('') || '<div class="empty-state" style="padding:20px">Nenhum evento cadastrado.</div>';
+  menu.querySelectorAll('[data-ev]').forEach(b=>b.addEventListener('click', ()=>{
+    fecharEvPick();
+    if(sel.value!==b.dataset.ev){ sel.value = b.dataset.ev; sel.dispatchEvent(new Event('change')); }
+  }));
+}
+function fecharEvPick(){ document.getElementById('evPick').classList.remove('open'); document.getElementById('evPickBtn').setAttribute('aria-expanded','false'); }
+document.getElementById('evPickBtn').addEventListener('click', ()=>{
+  const w = document.getElementById('evPick'), abrir = !w.classList.contains('open');
+  renderEvPick(); w.classList.toggle('open', abrir);
+  document.getElementById('evPickBtn').setAttribute('aria-expanded', abrir);
+  if(abrir) (w.querySelector('.evpick-op.on')||w.querySelector('.evpick-op'))?.focus();
+});
+document.addEventListener('click', e=>{ if(!e.target.closest('#evPick')) fecharEvPick(); });
+document.getElementById('evPick').addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ fecharEvPick(); document.getElementById('evPickBtn').focus(); }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    const ops=[...document.querySelectorAll('.evpick-op')]; if(!ops.length) return; e.preventDefault();
+    const i=ops.indexOf(document.activeElement); ops[(i+(e.key==='ArrowDown'?1:-1)+ops.length)%ops.length].focus();
+  }
+});
 function atualizarCartazes(){
+  renderEvPick();
   const ev = eventoAtual();
   const h = document.getElementById('heroCartaz'), t = document.getElementById('ctxCartaz');
   const src = ev && ev.cartaz;
@@ -1355,6 +1527,7 @@ function renderCheckinFilters(){
     selEvento.innerHTML = '<option value="">Nenhum evento cadastrado</option>';
     selCulto.innerHTML = '<option value="">—</option>';
     renderCultoChips();
+    renderEvPick();
     renderCheckinList();
     return;
   }
