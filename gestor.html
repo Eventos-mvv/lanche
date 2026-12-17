@@ -812,6 +812,31 @@
     .pe-tabs{padding:12px 12px 0;}
     .pe-tabs button{padding:10px 14px 11px;font-size:13.5px;}
   }
+
+  /* ======= cultos pelas datas ======= */
+  .datas2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .field label.btn{display:flex;align-items:center;margin:0;}
+  .gerados{margin:2px 0 16px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);}
+  .ger-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:13px;color:var(--muted);}
+  .ger-h b{color:var(--ink);font-size:14px;font-weight:600;}
+  .ger-lista{display:flex;flex-direction:column;gap:6px;}
+  .ger-cab,.ger-dia{display:grid;grid-template-columns:96px 1fr 1fr;gap:6px;align-items:center;}
+  .ger-cab span{font-size:12px;color:var(--muted);font-weight:500;padding-left:2px;}
+  .ger-dia{animation:entra .3s ease both;}
+  .gd{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);line-height:1.25;}
+  .gd b{font-size:14px;color:var(--ink);font-weight:600;}
+  .ger-vazio{text-align:center;color:var(--line);font-size:14px;}
+  .ger{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font:inherit;font-size:13.5px;color:var(--muted);text-decoration:line-through;cursor:pointer;text-align:left;animation:entra .3s ease both;transition:border-color .15s,background-color .15s,color .15s;}
+  .ger.on{color:var(--ink);text-decoration:none;border-color:color-mix(in srgb,var(--vinho-3) 40%,var(--line));}
+  .ger .gi{width:24px;height:24px;border-radius:5px;display:grid;place-items:center;flex:none;background:var(--bg-2);}
+  .ger .gi svg{width:15px;height:15px;}
+  .ger.on.t-m .gi{background:var(--amber-soft);color:var(--amber);}
+  .ger.on.t-n .gi{background:var(--vinho-soft);color:var(--vinho-ink);}
+  .turnos{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:6px;height:46px;}
+  .turnos button{flex:1;border:0;border-radius:4px;background:none;font:inherit;font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;}
+  .turnos button.on{background:var(--vinho);color:#fff;}
+  input[type=date]{cursor:pointer;}
+  
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -1086,12 +1111,19 @@
   <div class="modal" role="dialog" aria-modal="true">
     <h3>Novo evento</h3>
     <div class="field"><label for="fEventoNome">Nome do evento</label><input type="text" id="fEventoNome" placeholder="Ex.: Conferência de Cura"></div>
-    <div class="field"><label for="fCultoLabel">Primeiro culto (opcional)</label><input type="text" id="fCultoLabel" placeholder="Ex.: Quinta-Noite, 06/11"></div>
+    <div class="datas2">
+      <div class="field"><label for="fDataIni">Primeiro dia</label><input type="date" id="fDataIni"></div>
+      <div class="field"><label for="fDataFim">Último dia</label><input type="date" id="fDataFim"></div>
+    </div>
+    <div class="gerados" id="cultosGerados" hidden>
+      <div class="ger-h"><b>Cultos do evento</b><span id="cultosGeradosQtd"></span></div>
+      <div class="ger-lista" id="cultosGeradosLista"></div>
+      <small class="hint" style="margin:8px 0 0">Primeiro dia à noite, dias do meio de manhã e à noite, último dia de manhã. Toque num culto para tirar ou devolver.</small>
+    </div>
     <div class="field"><label>Cartaz do evento (opcional)</label>
-      <label class="btn" for="fEventoCartaz" style="width:100%;justify-content:flex-start;font-weight:500;color:var(--ink-2)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span id="fEventoCartazNome">Escolher imagem…</span></label>
+      <label class="btn" for="fEventoCartaz" style="width:100%;height:46px;justify-content:flex-start;gap:10px;font-weight:500;color:var(--ink-2)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span id="fEventoCartazNome">Escolher imagem…</span></label>
       <input type="file" id="fEventoCartaz" accept="image/*">
     </div>
-    <small class="hint">Os outros cultos podem ser adicionados depois, na tela de Eventos. Com a data no texto (ex.: 06/11), o check-in já abre no culto do dia.</small>
     <div class="modal-actions">
       <button class="btn" data-close="modalEvento">Cancelar</button>
       <button class="btn btn-primary" id="btnSalvarEvento">Criar evento</button>
@@ -1104,6 +1136,10 @@
   <div class="modal" role="dialog" aria-modal="true">
     <h3>Adicionar culto</h3>
     <input type="hidden" id="fCultoEventoId">
+    <div class="datas2">
+      <div class="field"><label for="fCultoData">Dia</label><input type="date" id="fCultoData"></div>
+      <div class="field"><label>Turno</label><div class="turnos" id="fCultoTurno"><button type="button" data-t="Manhã">Manhã</button><button type="button" data-t="Tarde">Tarde</button><button type="button" data-t="Noite" class="on">Noite</button></div></div>
+    </div>
     <div class="field"><label for="fCultoLabel2">Descrição do culto</label><input type="text" id="fCultoLabel2" placeholder="Ex.: Sábado-Noite, 08/11"></div>
     <small class="hint">É esse texto que o voluntário vê no chat para marcar o dia em que vai servir.</small>
     <div class="modal-actions">
@@ -2055,7 +2091,7 @@ function renderEventosPage(){
   }));
   el.querySelectorAll('[data-add-culto]').forEach(b=>b.addEventListener('click', ()=>{
     document.getElementById('fCultoEventoId').value = b.dataset.addCulto;
-    document.getElementById('fCultoLabel2').value = '';
+    document.getElementById('fCultoLabel2').value = ''; document.getElementById('fCultoData').value = '';
     openModal('modalCulto');
   }));
   el.querySelectorAll('[data-merge]').forEach(b=>b.addEventListener('click', ()=>{
@@ -2148,7 +2184,8 @@ document.getElementById('btnConfirmarMerge').addEventListener('click', ()=>{
 });
 document.getElementById('btnNovoEvento').addEventListener('click', ()=>{
   document.getElementById('fEventoNome').value='';
-  document.getElementById('fCultoLabel').value='';
+  document.getElementById('fDataIni').value=''; document.getElementById('fDataFim').value='';
+  _cultosGerados = []; desenharGerados();
   document.getElementById('fEventoCartaz').value='';
   document.getElementById('fEventoCartazNome').textContent='Escolher imagem…';
   openModal('modalEvento');
@@ -2158,26 +2195,78 @@ document.getElementById('fEventoCartaz').addEventListener('change', e=>{
 });
 document.getElementById('btnSalvarEvento').addEventListener('click', async ()=>{
   const nome = document.getElementById('fEventoNome').value.trim();
-  const cultoLabel = document.getElementById('fCultoLabel').value.trim();
   if(!nome){ toast('Digite o nome do evento'); return; }
   const config = loadConfig();
   const novo = { id: uid(), nome, cultos: [] };
-  if(cultoLabel) novo.cultos.push({ id: uid(), label: cultoLabel });
+  _cultosGerados.filter(c=>c.on).forEach(c=>novo.cultos.push({ id: uid(), label: c.label, data: c.data, turno: c.turno }));
   const fc = document.getElementById('fEventoCartaz').files[0];
   if(fc){ try{ novo.cartaz = await reduzirImagem(fc); }catch(e){ toast('Não consegui ler a imagem do cartaz'); } }
   config.eventos.push(novo);
   saveConfig(config);
   closeModal('modalEvento');
   renderEventosPage();
-  toast('Evento criado');
+  toast(novo.cultos.length ? `Evento criado com ${novo.cultos.length} cultos` : 'Evento criado');
 });
+
+/* ---------- cultos gerados pelas datas ---------- */
+const DIAS_SEMANA = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function ordemTurno(t){ return {'Manhã':'1','Tarde':'2','Noite':'3'}[t] || '9'; }
+function rotuloCulto(iso, turno){
+  const d = new Date(iso+'T12:00:00');
+  return `${DIAS_SEMANA[d.getDay()]}-${turno}, ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+let _cultosGerados = [];
+function gerarCultos(){
+  const ini = document.getElementById('fDataIni').value, fimEl = document.getElementById('fDataFim');
+  if(ini && !fimEl.value){ const f = new Date(ini+'T12:00:00'); f.setDate(f.getDate()+3); fimEl.value = f.toISOString().slice(0,10); }
+  const fim = fimEl.value;
+  _cultosGerados = [];
+  if(ini && fim && fim >= ini){
+    const d = new Date(ini+'T12:00:00'), dFim = new Date(fim+'T12:00:00');
+    let n = 0;
+    while(d <= dFim && n < 31){
+      const iso = d.toISOString().slice(0,10), primeiro = iso===ini, ultimo = iso===fim;
+      const turnos = primeiro && ultimo ? ['Manhã','Noite'] : primeiro ? ['Noite'] : ultimo ? ['Manhã'] : ['Manhã','Noite'];
+      turnos.forEach(t=>_cultosGerados.push({ data: iso, turno: t, label: rotuloCulto(iso,t), on: true }));
+      d.setDate(d.getDate()+1); n++;
+    }
+  }
+  desenharGerados();
+}
+function desenharGerados(){
+  const box = document.getElementById('cultosGerados'), lista = document.getElementById('cultosGeradosLista');
+  box.hidden = !_cultosGerados.length;
+  const on = _cultosGerados.filter(c=>c.on);
+  document.getElementById('cultosGeradosQtd').textContent = `${on.length} ${on.length===1?'culto':'cultos'} · ${on.filter(c=>c.turno==='Manhã').length} manhã · ${on.filter(c=>c.turno==='Noite').length} noite`;
+  const icoM = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const icoN = '<svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const dias = [...new Set(_cultosGerados.map(c=>c.data))];
+  const cel = (iso, t)=>{ const i = _cultosGerados.findIndex(c=>c.data===iso && c.turno===t); if(i<0) return '<span class="ger-vazio">—</span>';
+    const c = _cultosGerados[i]; return `<button type="button" class="ger ${c.on?'on':''} t-${t==='Manhã'?'m':'n'}" data-i="${i}" title="${escapeHtml(c.label)}"><span class="gi">${t==='Manhã'?icoM:icoN}</span>${t}</button>`; };
+  lista.innerHTML = '<div class="ger-cab"><span></span><span>Manhã</span><span>Noite</span></div>' + dias.map((iso,k)=>{ const d = new Date(iso+'T12:00:00');
+    return `<div class="ger-dia" style="animation-delay:${k*50}ms"><span class="gd"><b>${DIAS_SEMANA[d.getDay()]}</b>${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</span>${cel(iso,'Manhã')}${cel(iso,'Noite')}</div>`; }).join('');
+  lista.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click', ()=>{ const c = _cultosGerados[+b.dataset.i]; c.on = !c.on; desenharGerados(); }));
+}
+document.getElementById('fDataIni').addEventListener('change', ()=>{ document.getElementById('fDataFim').min = document.getElementById('fDataIni').value; gerarCultos(); });
+document.getElementById('fDataFim').addEventListener('change', gerarCultos);
+/* um culto avulso: dia + turno preenchem a descrição */
+function preencherCultoAvulso(){
+  const dt = document.getElementById('fCultoData').value, tn = document.querySelector('#fCultoTurno .on')?.dataset.t || 'Noite';
+  if(dt) document.getElementById('fCultoLabel2').value = rotuloCulto(dt, tn);
+}
+document.getElementById('fCultoData').addEventListener('change', preencherCultoAvulso);
+document.querySelectorAll('#fCultoTurno button').forEach(b=>b.addEventListener('click', ()=>{
+  document.querySelectorAll('#fCultoTurno button').forEach(x=>x.classList.toggle('on', x===b)); preencherCultoAvulso();
+}));
 document.getElementById('btnSalvarCulto').addEventListener('click', ()=>{
   const eventoId = document.getElementById('fCultoEventoId').value;
   const label = document.getElementById('fCultoLabel2').value.trim();
   if(!label){ toast('Digite a descrição do culto'); return; }
   const config = loadConfig();
   const ev = config.eventos.find(e=>e.id===eventoId);
-  ev.cultos.push({ id: uid(), label });
+  const dt = document.getElementById('fCultoData').value, tn = document.querySelector('#fCultoTurno .on')?.dataset.t;
+  ev.cultos.push(dt ? { id: uid(), label, data: dt, turno: tn } : { id: uid(), label });
+  ev.cultos.sort((a,b)=> (a.data&&b.data) ? (a.data+ordemTurno(a.turno)).localeCompare(b.data+ordemTurno(b.turno)) : 0);
   saveConfig(config);
   closeModal('modalCulto');
   renderEventosPage();
