@@ -614,6 +614,49 @@
     .evpick-btn{gap:12px;padding:10px;} .evpick-btn img,.evpick-btn .evpick-ph{width:56px;height:56px;}
     .evpick-txt b{font-size:18px;} .evpick-troca{padding:0;border:0;font-size:0;gap:0;} .evpick-troca svg{width:20px;height:20px;}
   }
+
+  /* ======= login animado ======= */
+  .login-lado{overflow:hidden;}
+  .aneis{position:absolute;right:-300px;bottom:-300px;width:820px;height:820px;z-index:-1;pointer-events:none;}
+  .aneis circle{fill:none;stroke:rgba(255,255,255,.10);stroke-width:1;}
+  .aneis circle.d{stroke-dasharray:2 9;stroke:rgba(255,255,255,.16);}
+  .aneis circle.ponto{fill:rgba(255,255,255,.7);stroke:none;}
+  .aneis g{transform-origin:400px 400px;}
+  .aneis .a1{animation:gira 140s linear infinite;}
+  .aneis .a2{animation:gira 95s linear infinite reverse;}
+  .aneis{opacity:0;animation:aparece 1.6s .2s ease forwards;}
+  @keyframes aparece{to{opacity:1}}
+  .login-lado .marca{opacity:0;animation:aparece .8s .1s ease forwards;}
+  .login-lado h2.titulo-anim{font-size:clamp(64px,7vw,112px);line-height:1;letter-spacing:-.035em;overflow:hidden;padding-bottom:.06em;max-width:none;}
+  .titulo-anim span{display:inline-block;transform:translateY(105%);animation:letra .9s cubic-bezier(.2,.8,.2,1) forwards;}
+  .titulo-anim span:nth-child(1){animation-delay:.15s}.titulo-anim span:nth-child(2){animation-delay:.21s}.titulo-anim span:nth-child(3){animation-delay:.27s}.titulo-anim span:nth-child(4){animation-delay:.33s}.titulo-anim span:nth-child(5){animation-delay:.39s}
+  @keyframes letra{to{transform:none}}
+  .login-lado .regua{display:block;width:64px;height:2px;margin:22px 0 0;background:rgba(255,255,255,.7);transform:scaleX(0);transform-origin:left;animation:regua .9s .7s cubic-bezier(.2,.8,.2,1) forwards;}
+  @keyframes regua{to{transform:scaleX(1)}}
+  .login-lado p{opacity:0;transform:translateY(8px);animation:sobeTxt .8s .85s ease forwards;}
+  @keyframes sobeTxt{to{opacity:1;transform:none}}
+  .login-pe{display:flex;flex-direction:column;gap:14px;opacity:0;animation:aparece 1s 1.1s ease forwards;}
+  .ticker{height:22px;overflow:hidden;font-size:15px;font-weight:500;color:rgba(255,236,240,.9);}
+  .ticker::before{content:"";}
+  .ticker-in{animation:ticker 12s cubic-bezier(.7,0,.3,1) infinite;}
+  .ticker-in span{display:flex;align-items:center;gap:10px;height:22px;}
+  .ticker-in span::before{content:"";width:6px;height:6px;border-radius:50%;background:#3ddc97;}
+  @keyframes ticker{0%,20%{transform:translateY(0)}25%,45%{transform:translateY(-22px)}50%,70%{transform:translateY(-44px)}75%,95%{transform:translateY(-66px)}100%{transform:translateY(-88px)}}
+  .login-box > *{opacity:0;transform:translateY(10px);animation:sobeTxt .6s ease forwards;}
+  .login-box > *:nth-child(1){animation-delay:.3s}.login-box > *:nth-child(2){animation-delay:.38s}.login-box > *:nth-child(3){animation-delay:.46s}.login-box > *:nth-child(4){animation-delay:.54s}.login-box > *:nth-child(5){animation-delay:.62s}.login-box > *:nth-child(6){animation-delay:.7s}
+  .login-box.erro{animation:treme .45s ease;}
+  @keyframes treme{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+  #loginErr:not(:empty){animation:aparece .3s ease;}
+  #btnLogin{position:relative;overflow:hidden;transition:background-color .2s,transform .15s;}
+  #btnLogin:active{transform:scale(.985);}
+  #btnLogin .spin{display:none;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:gira .7s linear infinite;}
+  #btnLogin.carregando{pointer-events:none;}
+  #btnLogin.carregando .spin{display:inline-block;}
+  #btnLogin.carregando .lbl::after{content:"…";}
+  #modalLogin.saindo .login-lado{transform:translateX(-100%);transition:transform .7s cubic-bezier(.7,0,.2,1);}
+  #modalLogin.saindo .login-form{opacity:0;transform:translateX(40px);transition:opacity .4s ease,transform .6s cubic-bezier(.7,0,.2,1);}
+  #modalLogin.saindo{background:transparent;transition:background-color .5s .3s;}
+  @media (max-width:860px){.aneis{right:-420px;bottom:auto;top:-380px;}.login-lado h2.titulo-anim{font-size:56px;}.login-pe{display:none;}#modalLogin.saindo .login-lado{transform:translateY(-100%);}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -977,21 +1020,23 @@
 <!-- LOGIN -->
 <div id="modalLogin" style="display:flex;">
   <aside class="login-lado">
+    <svg class="aneis" viewBox="0 0 800 800" aria-hidden="true">
+      <g class="a1"><circle cx="400" cy="400" r="380"/><circle cx="400" cy="400" r="300" class="d"/><circle cx="400" cy="400" r="220"/><circle cx="780" cy="400" r="4" class="ponto"/><circle cx="400" cy="180" r="3" class="ponto"/></g>
+      <g class="a2"><circle cx="400" cy="400" r="340" class="d"/><circle cx="400" cy="400" r="260"/><circle cx="400" cy="400" r="150" class="d"/><circle cx="140" cy="400" r="3" class="ponto"/></g>
+    </svg>
     <div class="marca"><div class="brand-mark">G</div> Gerir · Ministério Verbo da Vida</div>
     <div>
-      <h2>Gerir</h2>
+      <h2 class="titulo-anim" aria-label="Gerir"><span>G</span><span>e</span><span>r</span><span>i</span><span>r</span></h2>
+      <span class="regua"></span>
       <p>Check-in de lanches, equipe de trabalho e Departamento Infantil, tudo no mesmo lugar.</p>
-      <div class="floaters" aria-hidden="true">
-        <div class="floater"><div class="fi"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></div><div><b>Lanche confirmado</b><span>Recepção · agora mesmo</span></div></div>
-        <div class="floater"><div class="fi"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/></svg></div><div><b>Nova inscrição</b><span>chegou pelo chat do voluntário</span></div></div>
-        <div class="floater"><div class="fi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg></div><div><b>Departamento Infantil</b><span>crianças separadas por idade</span></div></div>
-      </div>
     </div>
-    <small>ACESSO RESTRITO À EQUIPE DE EVENTOS</small>
+    <div class="login-pe">
+      <div class="ticker" aria-hidden="true"><div class="ticker-in"><span>Check-in de lanches</span><span>Equipe de trabalho</span><span>Departamento Infantil</span><span>Cartazes e cultos de cada evento</span><span>Check-in de lanches</span></div></div>
+      <small>ACESSO RESTRITO À EQUIPE DE EVENTOS</small>
+    </div>
   </aside>
   <div class="login-form">
     <form class="login-box" onsubmit="return false;">
-      <div class="eyebrow">Bem-vindo de volta</div>
       <h3>Entrar</h3>
       <p class="ajuda">Use o e-mail e a senha liberados pelo administrador.</p>
       <div class="field"><label for="loginEmail">E-mail</label><input type="email" id="loginEmail" autocomplete="username" placeholder="seu@email.com"></div>
@@ -1002,7 +1047,7 @@
         </div>
       </div>
       <div id="loginErr" role="alert"></div>
-      <button type="button" class="btn btn-primary" id="btnLogin">Entrar</button>
+      <button type="button" class="btn btn-primary" id="btnLogin"><span class="lbl">Entrar</span><span class="spin" aria-hidden="true"></span></button>
     </form>
   </div>
 </div>
@@ -2253,10 +2298,11 @@ if(auth){
     if(user && !(await temAcesso(user))){
       document.getElementById('modalLogin').style.display = 'flex';
       document.getElementById('loginErr').textContent = 'Seu usuário não está liberado. Peça ao administrador para liberar o seu acesso.';
+      loginFalhou();
       try{ await auth.signOut(); }catch(e){}
       return;
     }
-    document.getElementById('modalLogin').style.display = user ? 'none' : 'flex';
+    if(user) esconderLogin(); else { document.getElementById('modalLogin').style.display = 'flex'; document.getElementById('btnLogin').classList.remove('carregando'); }
     if(user){ atualizarUsuarioUI(user); statusAoVivo(false,'Conectando…'); renderPainel(); }
     if(user && !_inscricoesIniciadas){
       _inscricoesIniciadas = true;
@@ -2285,11 +2331,26 @@ if(auth){
     }
   });
 }
+let _entrando = false;
+function esconderLogin(){
+  const m = document.getElementById('modalLogin');
+  if(m.style.display==='none') return;
+  if(!_entrando){ m.style.display = 'none'; return; }
+  m.classList.add('saindo');
+  setTimeout(()=>{ m.style.display = 'none'; m.classList.remove('saindo'); document.getElementById('btnLogin').classList.remove('carregando'); _entrando = false; }, 750);
+}
+function loginFalhou(){
+  _entrando = false;
+  document.getElementById('btnLogin').classList.remove('carregando');
+  const box = document.querySelector('.login-box'); box.classList.remove('erro'); void box.offsetWidth; box.classList.add('erro');
+}
 document.getElementById('btnLogin').addEventListener('click', async ()=>{
   const err = document.getElementById('loginErr'); err.textContent = '';
+  _entrando = true; document.getElementById('btnLogin').classList.add('carregando');
   if(!auth){
     const file = location.protocol === 'file:' ? ' Você abriu o arquivo direto do computador (file://): hospede em https ou use localhost.' : '';
     err.textContent = 'Firebase não iniciou: ' + (_initErr || 'motivo desconhecido') + '.' + file;
+    loginFalhou();
     return;
   }
   try{ await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(), document.getElementById('loginSenha').value); }
@@ -2307,6 +2368,7 @@ document.getElementById('btnLogin').addEventListener('click', async ()=>{
       'auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.'
     };
     err.textContent = (m[e.code] || 'Erro ao entrar.') + ' [' + (e.code||e.message) + ']';
+    loginFalhou();
   }
 });
 /* ---------------- USUÁRIOS ---------------- */
