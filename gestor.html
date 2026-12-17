@@ -910,6 +910,21 @@
   #btnLoteOk{min-width:200px;height:48px;font-size:15.5px;}
   #btnLoteOk:disabled{opacity:.5;cursor:not-allowed;}
   @media (max-width:860px){.eq-cab{flex-wrap:wrap;}.eq-lote{margin-left:0;width:100%;justify-content:center;}.eq-tudo{margin-left:0;}.lote-lista{max-height:56dvh;}}
+
+  /* ======= QR ======= */
+  .btn-scan{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 18px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .15s;}
+  .btn-scan:active{transform:scale(.97);}
+  .btn-scan svg{width:22px;height:22px;}
+  .modal-scan{max-width:520px;}
+  .scan-area{position:relative;aspect-ratio:4/3;background:#000;border-radius:8px;overflow:hidden;}
+  .scan-area video{width:100%;height:100%;object-fit:cover;}
+  .scan-mira{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;}
+  .scan-mira i{width:62%;aspect-ratio:1;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.9);position:relative;overflow:hidden;}
+  .scan-mira i::after{content:"";position:absolute;left:0;right:0;height:2px;background:#3ddc97;box-shadow:0 0 12px #3ddc97;animation:varre 1.8s ease-in-out infinite;}
+  @keyframes varre{0%,100%{top:8%}50%{top:90%}}
+  .scan-msg{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 12px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:14.5px;text-align:center;}
+  .scan-msg.erro{background:rgba(180,35,24,.9);}
+  @media (max-width:860px){.btn-scan{width:100%;justify-content:center;height:54px;font-size:16px;}.modal-scan .scan-area{aspect-ratio:3/4;}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -1066,6 +1081,7 @@
           <input type="search" id="searchInput" placeholder="Digite o nome, a equipe ou o líder…" autocomplete="off">
           <span class="hint-k"><kbd>/</kbd></span>
         </div>
+        <button type="button" class="btn-scan" id="btnScan"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx=".5"/><rect x="13" y="13" width="4" height="4" rx=".5"/><path d="M13 7h4v4M7 13v4h4"/></svg> Ler QR da equipe</button>
         <div class="tabs" id="tabsCheckin" role="tablist">
           <button type="button" data-f="todos" class="on">Todos <b id="tabTodos">0</b></button>
           <button type="button" data-f="faltam">Faltam <b id="tabFaltam">0</b></button>
@@ -1161,6 +1177,15 @@
     </div>
     <div class="cmdk-list" id="cmdkList"></div>
     <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span></div>
+  </div>
+</div>
+
+<!-- JANELA: leitor de QR -->
+<div class="modal-overlay" id="modalScan">
+  <div class="modal modal-scan" role="dialog" aria-modal="true" aria-labelledby="scanTitulo">
+    <h3 id="scanTitulo">Aponte para o QR da equipe</h3>
+    <div class="scan-area"><video id="scanVideo" playsinline muted></video><div class="scan-mira"><i></i></div><div class="scan-msg" id="scanMsg">Abrindo a câmera…</div></div>
+    <div class="modal-actions"><button class="btn" id="btnScanFechar" style="width:100%;height:48px">Fechar</button></div>
   </div>
 </div>
 
@@ -1757,6 +1782,120 @@ function contarPct(el, alvo){
   el._raf = requestAnimationFrame(passo);
 }
 
+
+/* ---------- QR das equipes ---------- */
+const QR_LIBS = { gen:'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', ler:'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js' };
+const _libs = {};
+function carregarLib(url){
+  return _libs[url] || (_libs[url] = new Promise((ok, erro)=>{ const sc = document.createElement('script'); sc.src = url; sc.onload = ok; sc.onerror = ()=>{ delete _libs[url]; erro(new Error('sem internet')); }; document.head.appendChild(sc); }));
+}
+function payloadEquipe(eventoId, equipe){ return 'GERIR:' + eventoId + ':' + encodeURIComponent(equipe); }
+function lerPayload(txt){ const m = /^GERIR:([^:]+):(.+)$/.exec((txt||'').trim()); if(!m) return null; try{ return {eventoId:m[1], equipe:decodeURIComponent(m[2])}; }catch(e){ return null; } }
+function equipesDoEvento(ev){
+  const set = new Map(); (ev.equipes||[]).forEach(e=>set.set(nomeKey(e), e));
+  loadParticipantes().filter(p=>p.eventoId===ev.id).forEach(p=>{ const g = grupoEquipe(p, ev); if(g!=='Sem equipe' && !set.has(nomeKey(g))) set.set(nomeKey(g), g); });
+  return [...set.values()];
+}
+async function imprimirCartoesQR(eventoId){
+  const ev = loadConfig().eventos.find(e=>e.id===eventoId); if(!ev) return;
+  const eqs = equipesDoEvento(ev);
+  if(!eqs.length){ toast('Cadastre as equipes do evento primeiro (Editar)'); return; }
+  const w = window.open('', '_blank'); if(!w){ toast('Libere as janelas pop-up para imprimir'); return; }
+  w.document.write('<p style="font-family:sans-serif;padding:20px">Gerando cartões…</p>');
+  try{ await carregarLib(QR_LIBS.gen); }catch(e){ w.close(); toast('Sem internet para gerar o QR'); return; }
+  const parts = loadParticipantes().filter(p=>p.eventoId===ev.id);
+  const cards = eqs.map(eq=>{
+    const q = qrcode(0, 'M'); q.addData(payloadEquipe(ev.id, eq)); q.make();
+    const n = parts.filter(p=>grupoEquipe(p,ev)===eq).length;
+    return `<div class="c"><div class="top">${ev.cartaz?`<img src="${ev.cartaz}">`:''}<span>${escapeHtml(ev.nome)}</span></div><div class="eq">${escapeHtml(eq)}</div><div class="qr">${q.createSvgTag({cellSize:6, margin:4, scalable:true})}</div><div class="pe">${n?n+' voluntários · ':''}Apresente na entrada do lanche</div></div>`;
+  }).join('');
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cartões QR · ${escapeHtml(ev.nome)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans",Arial,sans-serif;color:#1b1215}
+  .bar{position:sticky;top:0;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:#7d1d2c;color:#fff;font-size:14px}
+  .bar button{height:40px;padding:0 18px;border:0;border-radius:6px;background:#fff;color:#7d1d2c;font:inherit;font-weight:700;cursor:pointer}
+  .g{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm;padding:8mm}
+  .c{border:1.5px dashed #b9a9ad;border-radius:4mm;padding:6mm;display:flex;flex-direction:column;align-items:center;text-align:center;break-inside:avoid;page-break-inside:avoid}
+  .top{display:flex;align-items:center;gap:3mm;font-size:11pt;color:#6b5c60;font-weight:600}.top img{width:12mm;height:12mm;object-fit:cover;object-position:top;border-radius:1.5mm}
+  .eq{font-size:24pt;font-weight:700;margin:3mm 0 2mm;line-height:1.1;color:#7d1d2c}
+  .qr{width:58mm;height:58mm}.qr svg{width:100%;height:100%}
+  .pe{font-size:10pt;color:#6b5c60;margin-top:2mm}
+  @media print{.bar{display:none}.g{padding:0}}</style></head><body>
+  <div class="bar"><span>${eqs.length} cartões · ${escapeHtml(ev.nome)} · recorte na linha tracejada e entregue ao líder de cada equipe</span><button onclick="print()">Imprimir</button></div>
+  <div class="g">${cards}</div></body></html>`);
+  w.document.close();
+}
+/* leitor */
+let _scanStream = null, _scanRaf = 0, _scanCanvas = null, _scanAtivo = false;
+async function abrirScanner(){
+  openModal('modalScan'); _scanAtivo = true;
+  const msg = document.getElementById('scanMsg'), v = document.getElementById('scanVideo');
+  msg.textContent = 'Abrindo a câmera…'; msg.className = 'scan-msg';
+  try{
+    await carregarLib(QR_LIBS.ler);
+    _scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}, audio:false});
+    if(!_scanAtivo){ pararScanner(); return; }
+    v.srcObject = _scanStream; await v.play();
+    msg.textContent = 'Procurando o QR…';
+    _scanCanvas = _scanCanvas || document.createElement('canvas');
+    const x = _scanCanvas.getContext('2d', {willReadFrequently:true});
+    const passo = ()=>{
+      if(!_scanAtivo) return;
+      if(v.readyState >= 2){
+        const k = Math.min(1, 640/Math.max(v.videoWidth, v.videoHeight));
+        _scanCanvas.width = v.videoWidth*k; _scanCanvas.height = v.videoHeight*k;
+        x.drawImage(v, 0, 0, _scanCanvas.width, _scanCanvas.height);
+        const img = x.getImageData(0, 0, _scanCanvas.width, _scanCanvas.height);
+        const r = jsQR(img.data, img.width, img.height, {inversionAttempts:'dontInvert'});
+        if(r && r.data){ if(aoLerQR(r.data)) return; }
+      }
+      _scanRaf = requestAnimationFrame(passo);
+    };
+    passo();
+  }catch(e){
+    console.error(e);
+    msg.className = 'scan-msg erro';
+    msg.textContent = /Permission|NotAllowed/i.test(e.name+e.message) ? 'A câmera foi bloqueada. Toque no cadeado da barra de endereço e permita a câmera.' : /sem internet/.test(e.message) ? 'Sem internet para carregar o leitor.' : 'Não consegui abrir a câmera deste aparelho.';
+  }
+}
+function pararScanner(){
+  _scanAtivo = false; cancelAnimationFrame(_scanRaf);
+  if(_scanStream){ _scanStream.getTracks().forEach(t=>t.stop()); _scanStream = null; }
+  const v = document.getElementById('scanVideo'); v.srcObject = null;
+}
+function bip(ok){
+  try{ const a = new (window.AudioContext||window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = ok ? 1046 : 220; o.type = ok ? 'sine' : 'square'; g.gain.value = .12; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + (ok?.12:.3)); }catch(e){}
+  try{ navigator.vibrate && navigator.vibrate(ok ? 30 : [80,60,80]); }catch(e){}
+}
+let _ultimoQR = '', _ultimoQRt = 0;
+function aoLerQR(txt){
+  const msg = document.getElementById('scanMsg');
+  const d = lerPayload(txt);
+  if(!d){ if(txt!==_ultimoQR || Date.now()-_ultimoQRt>2500){ _ultimoQR = txt; _ultimoQRt = Date.now(); bip(false); msg.className='scan-msg erro'; msg.textContent = 'Esse QR não é de uma equipe do Gerir.'; } return false; }
+  const ev = loadConfig().eventos.find(e=>e.id===d.eventoId);
+  if(!ev){ if(Date.now()-_ultimoQRt>2500){ _ultimoQRt = Date.now(); bip(false); msg.className='scan-msg erro'; msg.textContent = 'Esse cartão é de um evento que não está neste aparelho.'; } return false; }
+  bip(true); pararScanner(); closeModal('modalScan');
+  return abrirEquipePorQR(d.eventoId, d.equipe), true;
+}
+function abrirEquipePorQR(eventoId, equipe){
+  goToPage('checkin');
+  const sel = document.getElementById('selEvento');
+  if(sel.value !== eventoId){ sel.value = eventoId; sel.dispatchEvent(new Event('change')); }
+  const ev = loadConfig().eventos.find(e=>e.id===eventoId);
+  const alvo = equipesDoEvento(ev).find(e=>nomeKey(e)===nomeKey(equipe)) || equipe;
+  filtroCheckin = 'todos'; document.querySelectorAll('#tabsCheckin button').forEach(x=>x.classList.toggle('on', x.dataset.f==='todos'));
+  document.getElementById('searchInput').value = '';
+  equipeAberta = alvo; kbIndex = -1; renderCheckinList();
+  const cultoId = document.getElementById('selCulto').value, ck = loadCheckins();
+  const pend = loadParticipantes().filter(p=>p.eventoId===eventoId && (!p.cultoIds||p.cultoIds.includes(cultoId)) && grupoEquipe(p,ev)===alvo && !ck[checkinKey(eventoId,cultoId,p.id)]);
+  if(pend.length) abrirLote(alvo);
+  else toast(`${alvo}: todos já retiraram neste culto`, {icone:'undo'});
+}
+document.getElementById('btnScan').addEventListener('click', abrirScanner);
+document.getElementById('btnScanFechar').addEventListener('click', ()=>{ pararScanner(); closeModal('modalScan'); });
+document.getElementById('modalScan').addEventListener('click', e=>{ if(e.target.id==='modalScan'){ pararScanner(); closeModal('modalScan'); } });
 /* ---------- confirmar equipe em lote ---------- */
 let _lote = [];
 function abrirLote(equipe){
@@ -2262,6 +2401,7 @@ function renderEventosPage(){
         <div class="ev-meta">${ev.cultos.length} ${ev.cultos.length===1?'culto':'cultos'} · ${partsEv.filter(p=>p.eventoId===ev.id).length} na equipe</div>
         <div class="acoes">
           <button class="link-btn" data-editar-evento="${ev.id}">Editar</button>
+          <button class="link-btn" data-qr-evento="${ev.id}">Cartões QR</button>
           <button class="link-btn" data-add-culto="${ev.id}">Adicionar culto</button>
           <button class="link-btn" data-merge="${ev.id}">Mesclar</button>
           <button class="link-btn danger" data-del-evento="${ev.id}">Excluir</button>
@@ -2319,6 +2459,7 @@ function renderEventosPage(){
     toast('Evento excluído');
   }));
   el.querySelectorAll('[data-editar-evento]').forEach(b=>b.addEventListener('click', ()=>abrirEdicaoEvento(b.dataset.editarEvento)));
+  el.querySelectorAll('[data-qr-evento]').forEach(b=>b.addEventListener('click', ()=>imprimirCartoesQR(b.dataset.qrEvento)));
   el.querySelectorAll('[data-edit-culto]').forEach(sp=>{
     sp.addEventListener('click', ()=>editarNomeCulto(sp));
     sp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); editarNomeCulto(sp); } });
