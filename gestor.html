@@ -689,6 +689,16 @@
     .login-form{width:100%;padding:16px 16px 32px;}
     .login-box{padding:28px 22px;}
   }
+
+  /* ======= login: centralizado e interativo ======= */
+  #modalLogin{justify-content:center;align-items:stretch;gap:clamp(40px,7vw,140px);padding:0 clamp(24px,5vw,80px);}
+  .login-lado{flex:0 1 640px;padding:44px 0;}
+  .login-form{width:min(440px,40vw);padding:0;flex:none;}
+  .titulo-anim span{transition:translate .5s cubic-bezier(.2,.8,.2,1),opacity .4s;will-change:translate;}
+  .login-box{transform:perspective(1200px) rotateY(calc(var(--mx,0)*-7deg)) rotateX(calc(var(--my,0)*6deg));}
+  .ticker{line-height:22px;font-size:15px;}
+  #modalLogin{cursor:default;}
+  @media (max-width:860px){#modalLogin{gap:0;padding:0;}.login-lado{padding:26px 22px 8px;}.login-form{width:100%;padding:16px 16px 32px;}.login-box{transform:none;}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -1062,7 +1072,6 @@
     <div>
       <h2 class="titulo-anim" aria-label="Gerir"><span>G</span><span>e</span><span>r</span><span>i</span><span>r</span></h2>
       <span class="regua"></span>
-      <p>Check-in de lanches, equipe de trabalho e Departamento Infantil, tudo no mesmo lugar.</p>
     </div>
     <div class="login-pe">
       <div class="ticker" aria-hidden="true"><div class="ticker-in"><span>Check-in de lanches</span><span>Equipe de trabalho</span><span>Departamento Infantil</span><span>Cartazes e cultos de cada evento</span><span>Check-in de lanches</span></div></div>
@@ -2366,35 +2375,74 @@ if(auth){
   });
 }
 
-/* ---------- ondas do login ---------- */
+/* ---------- ondas do login (reagem ao cursor) ---------- */
 (function(){
   const m = document.getElementById('modalLogin'), c = document.getElementById('ondas'), x = c.getContext('2d');
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w=0, h=0, t=0, mx=0, my=0, tmx=0, tmy=0, ativo=false;
+  const letras = [...document.querySelectorAll('.titulo-anim span')];
+  let w=0, h=0, t=0, ativo=false;
+  let cx=-9999, cy=-9999, tcx=-9999, tcy=-9999, forca=0, tforca=0;
+  const ondas = [];
   function medir(){ const d = Math.min(devicePixelRatio||1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w*d; c.height = h*d; x.setTransform(d,0,0,d,0,0); }
   addEventListener('resize', medir); medir();
-  m.addEventListener('mousemove', e=>{ tmx = e.clientX/innerWidth-.5; tmy = e.clientY/innerHeight-.5; m.style.setProperty('--mx', tmx.toFixed(3)); m.style.setProperty('--my', tmy.toFixed(3)); });
+  m.addEventListener('mousemove', e=>{
+    tcx = e.clientX; tcy = e.clientY; tforca = 1;
+    if(cx<-999){ cx = tcx; cy = tcy; }
+    m.style.setProperty('--mx', (e.clientX/innerWidth-.5).toFixed(3));
+    m.style.setProperty('--my', (e.clientY/innerHeight-.5).toFixed(3));
+    letras.forEach(l=>{
+      const r = l.getBoundingClientRect(), dx = e.clientX-(r.left+r.width/2), dy = e.clientY-(r.top+r.height/2);
+      const k = Math.max(0, 1 - Math.hypot(dx,dy)/320);
+      l.style.translate = `${(-dx*.04*k).toFixed(1)}px ${(-k*k*26).toFixed(1)}px`;
+      l.style.opacity = (1 - k*.15).toFixed(2);
+    });
+  });
+  m.addEventListener('mouseleave', ()=>{ tforca = 0; letras.forEach(l=>{ l.style.translate=''; l.style.opacity=''; }); });
+  m.addEventListener('pointerdown', e=>{ if(e.target.closest('.login-box')) return; ondas.push({x:e.clientX, y:e.clientY, t:performance.now()}); });
   function desenhar(){
     x.clearRect(0,0,w,h);
-    mx += (tmx-mx)*.04; my += (tmy-my)*.04;
-    const N = 38;
+    cx += (tcx-cx)*.12; cy += (tcy-cy)*.12; forca += (tforca-forca)*.05;
+    const agora = performance.now();
+    for(let i=ondas.length-1;i>=0;i--) if(agora-ondas[i].t > 2600) ondas.splice(i,1);
+    const R = 230, N = 40;
     for(let i=0;i<N;i++){
-      const k = i/(N-1), base = h*(.18 + k*.86);
+      const k = i/(N-1), base = h*(.14 + k*.9);
       x.beginPath();
-      for(let px=-10; px<=w+10; px+=10){
+      for(let px=-10; px<=w+10; px+=8){
         const u = px/w;
-        const y = base
+        let y = base
           + Math.sin(u*2.2 + t*1.1 + k*3.4) * h*.13*(.5+k)
           + Math.sin(u*4.7 - t*.7 + k*7.3) * h*.04*(1-k*.5)
-          + Math.sin(u*1.3 + t*.5 + k*1.7) * h*.06
-          + Math.sin(u*3.1 + t*.6) * my*70*k
-          + Math.cos(u*4 - t) * mx*40*(1-k);
+          + Math.sin(u*1.3 + t*.5 + k*1.7) * h*.06;
+        // o cursor empurra as linhas, como uma lente
+        if(forca > .01){
+          const dx = px-cx, dy = y-cy, d2 = dx*dx+dy*dy;
+          if(d2 < R*R*4){ const g = Math.exp(-d2/(R*R)); y += Math.tanh(dy/45) * g * 70 * forca; }
+        }
+        // ondas de impacto do clique
+        for(const o of ondas){
+          const idade = (agora-o.t)/1000, raio = idade*620, dx = px-o.x, dy = y-o.y, d = Math.hypot(dx,dy);
+          const faixa = d-raio;
+          if(Math.abs(faixa) < 90) y += Math.sin(faixa/14) * 18 * Math.exp(-idade*1.6) * (1-Math.abs(faixa)/90);
+        }
         px<0 ? x.moveTo(px,y) : x.lineTo(px,y);
       }
       const a = .05 + Math.pow(k,1.4)*.2;
-      x.strokeStyle = `rgba(255,${(185+k*50)|0},${(195+k*40)|0},${a})`;
+      const cor = `${255},${(185+k*50)|0},${(195+k*40)|0}`;
+      if(forca > .01){
+        const gr = x.createRadialGradient(cx,cy,0,cx,cy,R*1.4);
+        gr.addColorStop(0, `rgba(${cor},${Math.min(.95, a+.55*forca)})`);
+        gr.addColorStop(1, `rgba(${cor},${a})`);
+        x.strokeStyle = gr;
+      } else x.strokeStyle = `rgba(${cor},${a})`;
       x.lineWidth = k>.85 ? 1.4 : 1;
       x.stroke();
+    }
+    // brilho suave seguindo o cursor
+    if(forca > .01){
+      const gl = x.createRadialGradient(cx,cy,0,cx,cy,320);
+      gl.addColorStop(0, `rgba(255,170,190,${.16*forca})`); gl.addColorStop(1,'rgba(255,170,190,0)');
+      x.fillStyle = gl; x.fillRect(cx-320,cy-320,640,640);
     }
   }
   function loop(){
