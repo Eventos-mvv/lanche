@@ -886,6 +886,30 @@
   .demo-faixa a{color:#3b2410;margin-left:10px;}
   body:has(.demo-faixa) .appbar{top:38px;}
   body:has(.demo-faixa) .sidebar{top:38px;height:calc(100dvh - 38px);}
+
+  /* ======= lote ======= */
+  .eq-lote{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 22px;border:0;border-radius:8px;background:var(--ev);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:transform .15s,background-color .2s;}
+  .eq-lote:hover{background:color-mix(in srgb,var(--ev) 82%,black);}
+  .eq-lote:active{transform:scale(.97);}
+  .eq-lote svg{width:22px;height:22px;}
+  .eq-tudo{margin-left:auto;font-weight:600;color:var(--ok-ink);background:var(--ok-soft);padding:10px 16px;border-radius:8px;}
+  .modal-lote{max-width:560px;}
+  .lote-sub{margin:-10px 0 10px;color:var(--muted);font-size:14.5px;}
+  .lote-acoes{display:flex;gap:6px;margin:0 0 8px -10px;}
+  .lote-lista{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;padding:2px;}
+  .lote-it{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--muted);transition:border-color .15s,background-color .15s,color .15s;}
+  .lote-it.on{border-color:color-mix(in srgb,var(--ok) 50%,var(--line));background:var(--ok-soft);color:var(--ink);}
+  .lote-it input{position:absolute;opacity:0;pointer-events:none;}
+  .lote-box{width:26px;height:26px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;flex:none;background:var(--surface);}
+  .lote-box svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;}
+  .lote-it.on .lote-box{background:var(--ok);border-color:var(--ok);}
+  .lote-it.on .lote-box svg{opacity:1;}
+  .lote-it:has(input:focus-visible){outline:2px solid var(--vinho-3);outline-offset:2px;}
+  .lote-it .avatar{width:36px;height:36px;font-size:13px;}
+  .lote-nome{font-size:16.5px;font-weight:500;}
+  #btnLoteOk{min-width:200px;height:48px;font-size:15.5px;}
+  #btnLoteOk:disabled{opacity:.5;cursor:not-allowed;}
+  @media (max-width:860px){.eq-cab{flex-wrap:wrap;}.eq-lote{margin-left:0;width:100%;justify-content:center;}.eq-tudo{margin-left:0;}.lote-lista{max-height:56dvh;}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -1137,6 +1161,20 @@
     </div>
     <div class="cmdk-list" id="cmdkList"></div>
     <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span></div>
+  </div>
+</div>
+
+<!-- JANELA: confirmar em lote -->
+<div class="modal-overlay" id="modalLote">
+  <div class="modal modal-lote" role="dialog" aria-modal="true" aria-labelledby="loteTitulo">
+    <h3 id="loteTitulo">Confirmar equipe</h3>
+    <p class="lote-sub" id="loteSub"></p>
+    <div class="lote-acoes"><button type="button" class="link-btn" id="loteTodos">Marcar todos</button><button type="button" class="link-btn" id="loteNenhum">Desmarcar todos</button></div>
+    <div class="lote-lista" id="loteLista"></div>
+    <div class="modal-actions">
+      <button class="btn" data-close="modalLote">Cancelar</button>
+      <button class="btn btn-primary" id="btnLoteOk">Confirmar</button>
+    </div>
   </div>
 </div>
 
@@ -1718,6 +1756,51 @@ function contarPct(el, alvo){
   const passo = t=>{ const k=Math.min(1,(t-t0)/700), e=1-Math.pow(1-k,3); el.textContent = Math.round(de+(alvo-de)*e)+'%'; if(k<1) el._raf=requestAnimationFrame(passo); };
   el._raf = requestAnimationFrame(passo);
 }
+
+/* ---------- confirmar equipe em lote ---------- */
+let _lote = [];
+function abrirLote(equipe){
+  const eventoId = document.getElementById('selEvento').value, cultoId = document.getElementById('selCulto').value;
+  const ev = loadConfig().eventos.find(e=>e.id===eventoId), ck = loadCheckins();
+  const pend = loadParticipantes().filter(p=>p.eventoId===eventoId && (!p.cultoIds||p.cultoIds.includes(cultoId)) && grupoEquipe(p,ev)===equipe && !ck[checkinKey(eventoId,cultoId,p.id)])
+    .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  if(!pend.length) return;
+  _lote = pend.map(p=>({p, on:true}));
+  document.getElementById('loteTitulo').textContent = equipe;
+  desenharLote();
+  openModal('modalLote');
+}
+function desenharLote(){
+  const n = _lote.filter(x=>x.on).length;
+  document.getElementById('loteSub').textContent = `${_lote.length} ${_lote.length===1?'pessoa ainda não retirou':'pessoas ainda não retiraram'}. Desmarque quem não veio.`;
+  const l = document.getElementById('loteLista');
+  l.innerHTML = _lote.map((x,i)=>`<label class="lote-it ${x.on?'on':''}"><input type="checkbox" data-l="${i}" ${x.on?'checked':''}><span class="lote-box"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></span><span class="avatar" style="--h:${matiz(x.p.nome)}">${iniciais2(x.p.nome)}</span><span class="lote-nome">${escapeHtml(x.p.nome)}</span></label>`).join('');
+  l.querySelectorAll('[data-l]').forEach(c=>c.addEventListener('change', ()=>{ _lote[+c.dataset.l].on = c.checked; c.closest('.lote-it').classList.toggle('on', c.checked); atualizarBotaoLote(); }));
+  atualizarBotaoLote();
+}
+function atualizarBotaoLote(){
+  const n = _lote.filter(x=>x.on).length, b = document.getElementById('btnLoteOk');
+  b.textContent = n ? `Confirmar ${n} ${n===1?'retirada':'retiradas'}` : 'Ninguém marcado';
+  b.disabled = !n;
+}
+document.getElementById('loteTodos').addEventListener('click', ()=>{ _lote.forEach(x=>x.on=true); desenharLote(); });
+document.getElementById('loteNenhum').addEventListener('click', ()=>{ _lote.forEach(x=>x.on=false); desenharLote(); });
+document.getElementById('btnLoteOk').addEventListener('click', ()=>{
+  const eventoId = document.getElementById('selEvento').value, cultoId = document.getElementById('selCulto').value;
+  const ck = loadCheckins(), hist = loadHistorico(), agora = new Date().toISOString();
+  const feitos = _lote.filter(x=>x.on && !ck[checkinKey(eventoId,cultoId,x.p.id)]).map(x=>x.p);
+  feitos.forEach(p=>{ ck[checkinKey(eventoId,cultoId,p.id)] = agora; hist.unshift({data:agora, participante:p.nome, eventoId, cultoId, acao:'checkin'}); });
+  saveCheckins(ck); saveHistorico(hist);
+  closeModal('modalLote');
+  try{ navigator.vibrate && navigator.vibrate([18,40,18]); }catch(e){}
+  const equipe = document.getElementById('loteTitulo').textContent;
+  toast(`<b>${feitos.length}</b> ${feitos.length===1?'retirada':'retiradas'} · ${escapeHtml(equipe)}`, {html:true, acao:'Desfazer', onAcao:()=>{
+    const c2 = loadCheckins(), h2 = loadHistorico(), t = new Date().toISOString();
+    feitos.forEach(p=>{ const k = checkinKey(eventoId,cultoId,p.id); if(c2[k]===agora){ delete c2[k]; h2.unshift({data:t, participante:p.nome, eventoId, cultoId, acao:'desfeito'}); } });
+    saveCheckins(c2); saveHistorico(h2); renderCheckinList({chips:true}); toast('Lote desfeito', {icone:'undo'});
+  }});
+  renderCheckinList({acao:'check', chips:true});
+});
 /* ---------- ritmo da fila ---------- */
 function renderRitmo(eventoId, cultoId){
   const svg = document.getElementById('placarSpark'); if(!svg) return;
@@ -2047,7 +2130,7 @@ function renderCheckinList(opts){
   }
   const max = 400;
   const cab = (equipeAberta && !q) ? (()=>{ const tot = participantes.filter(p=>grupoEquipe(p,evAtual)===equipeAberta), f = tot.filter(p=>checkins[checkinKey(eventoId,cultoId,p.id)]).length;
-    return `<div class="eq-cab"><button type="button" class="eq-voltar" id="eqVoltar"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg> Todas as equipes</button><div class="eq-titulo"><b>${escapeHtml(equipeAberta)}</b><span>${f} de ${tot.length} já retiraram</span></div></div>`; })() : '';
+    return `<div class="eq-cab"><button type="button" class="eq-voltar" id="eqVoltar"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg> Todas as equipes</button><div class="eq-titulo"><b>${escapeHtml(equipeAberta)}</b><span>${f} de ${tot.length} já retiraram</span></div>${tot.length-f>0?`<button type="button" class="eq-lote" id="eqLote"><svg class="i" viewBox="0 0 24 24"><path d="m3 12 4 4L17 6"/><path d="m11 16 2 2L23 8"/></svg> Confirmar todos (${tot.length-f})</button>`:'<span class="eq-tudo">✓ Equipe completa</span>'}</div>`; })() : '';
   listEl.innerHTML = cab + filtered.slice(0,max).map((p,i)=>{
     const key = checkinKey(eventoId,cultoId,p.id);
     const done = !!checkins[key];
@@ -2074,6 +2157,7 @@ function renderCheckinList(opts){
   if(kbIndex >= filtered.length) kbIndex = filtered.length-1;
   marcarKb();
   const vol = document.getElementById('eqVoltar'); if(vol) vol.addEventListener('click', ()=>{ equipeAberta = null; kbIndex = -1; renderCheckinList(); });
+  const lt = document.getElementById('eqLote'); if(lt) lt.addEventListener('click', ()=>abrirLote(equipeAberta));
 
   listEl.querySelectorAll('[data-action]').forEach(btn=>{
     btn.addEventListener('click', ev=>{
