@@ -846,6 +846,41 @@
   .ger-outros{display:flex;flex-direction:column;gap:6px;}
   .ger .vq{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--ok-soft);color:var(--ok-ink);text-decoration:none;}
   .ger.existe:not(.on){border-style:dashed;border-color:var(--red);color:var(--red);}
+
+  /* ======= equipes ======= */
+  .eq-edit{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+  .eq-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 6px 5px 11px;border-radius:6px;background:var(--vinho-soft);color:var(--vinho-ink);font-size:13.5px;font-weight:500;}
+  .eq-chip button{width:22px;height:22px;border:0;border-radius:4px;background:none;color:inherit;font-size:16px;line-height:1;cursor:pointer;}
+  .eq-chip button:hover{background:rgba(0,0,0,.08);}
+  .eq-add{display:flex;gap:8px;}
+  .eq-add input{flex:1;}
+  .eq-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:16px;}
+  .eq-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px 20px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;font:inherit;color:var(--ink);cursor:pointer;animation:entra .3s ease both;transition:border-color .15s,transform .15s,box-shadow .15s;}
+  .eq-tile:hover{border-color:var(--ev);box-shadow:0 0 0 3px color-mix(in srgb,var(--ev) 14%,transparent);}
+  .eq-tile:active{transform:scale(.98);}
+  .eq-nome{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.2;}
+  .eq-num{font-size:15px;color:var(--muted);}
+  .eq-num b{color:var(--ink);font-size:17px;}
+  .eq-barra{width:100%;height:6px;border-radius:3px;background:var(--line-2);overflow:hidden;margin-top:4px;}
+  .eq-barra i{display:block;height:100%;background:var(--ev);transition:width .6s var(--ease);}
+  .eq-falta,.eq-ok{position:absolute;top:16px;right:16px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:5px;background:color-mix(in srgb,var(--ev) 12%,transparent);color:var(--ev);}
+  .eq-tile.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));}
+  .eq-tile.ok .eq-barra i{background:var(--ok);}
+  .eq-ok{background:var(--ok-soft);color:var(--ok-ink);}
+  [data-theme=dark] .eq-falta{color:color-mix(in srgb,var(--ev) 55%,white);}
+  .eq-cab{position:relative;display:flex;align-items:center;gap:18px;padding:14px 16px;background:var(--surface);border-bottom:1px solid var(--line);}
+  .eq-voltar{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 18px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;}
+  .eq-voltar:hover{border-color:var(--ev);}
+  .eq-titulo{display:flex;flex-direction:column;}
+  .eq-titulo b{font-size:22px;font-weight:600;line-height:1.2;}
+  .eq-titulo span{font-size:14px;color:var(--muted);}
+  .list.modo-equipe .row{padding:16px 20px;}
+  .list.modo-equipe .row-info .name{font-size:18px;}
+  .list.modo-equipe .row-info .sub{font-size:14px;}
+  .list.modo-equipe .avatar{width:46px;height:46px;font-size:15px;}
+  .list.modo-equipe .btn-check{height:52px;font-size:16px;padding:0 22px;}
+  .list.modo-equipe .btn-undo{height:52px;width:52px;}
+  @media (max-width:860px){.eq-grade{grid-template-columns:1fr 1fr;padding:10px;gap:8px;}.eq-tile{padding:14px;}.eq-nome{font-size:17px;}.eq-num{font-size:13px;}.eq-falta,.eq-ok{position:static;}.eq-cab{gap:10px;padding:10px;}.eq-voltar{height:44px;padding:0 12px 0 8px;font-size:14px;}.eq-titulo b{font-size:18px;}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -1128,6 +1163,11 @@
       <div class="ger-h"><b>Cultos do evento</b><span id="cultosGeradosQtd"></span></div>
       <div class="ger-lista" id="cultosGeradosLista"></div>
       <small class="hint" style="margin:8px 0 0" id="cultosGeradosDica">Primeiro dia à noite, dias do meio de manhã e à noite, último dia de manhã. Toque num culto para tirar ou devolver.</small>
+    </div>
+    <div class="field"><label for="fEquipes">Equipes do evento</label>
+      <div class="eq-edit" id="eqEdit"></div>
+      <div class="eq-add"><input type="text" id="fEquipeNova" placeholder="Adicionar equipe e apertar Enter"><button type="button" class="btn" id="btnEquipeAdd">Adicionar</button></div>
+      <small class="hint" style="margin-top:6px">O voluntário escolhe uma dessas no chat, e o check-in separa as pessoas por elas.</small>
     </div>
     <div class="gerados" id="cultosOutros" hidden>
       <div class="ger-h"><b>Outros cultos</b><span>fora das datas acima</span></div>
@@ -1431,7 +1471,7 @@ function renderCultoChips(){
     return `<button type="button" role="tab" aria-selected="${o.value===sel.value}" data-c="${o.value}" class="${o.value===sel.value?'on':''}"><span class="cl">${escapeHtml(o.textContent)}${hoje&&hoje.id===o.value?'<span class="hoje">HOJE</span>':''}</span><span class="cq">${ret}/${esc.length} retiraram</span><i style="--p:${pc}%"></i></button>`;
   }).join('');
   box.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{
-    sel.value = b.dataset.c; kbIndex = -1;
+    sel.value = b.dataset.c; kbIndex = -1; equipeAberta = null;
     box.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
     renderCheckinList();
   }));
@@ -1876,7 +1916,7 @@ function populateCultoSelect(){
   renderCultoChips();
 }
 document.getElementById('selEvento').addEventListener('change', ()=>{
-  kbIndex = -1;
+  kbIndex = -1; equipeAberta = null;
   populateCultoSelect();
   renderCheckinList();
   atualizarBadges();
@@ -1886,6 +1926,8 @@ document.getElementById('selCulto').addEventListener('change', ()=>renderCheckin
 document.getElementById('searchInput').addEventListener('input', ()=>renderCheckinList());
 
 let filtroCheckin = 'todos';
+let equipeAberta = null;
+function grupoEquipe(p, ev){ const e = (p.equipe||'').trim(); if(!e) return 'Sem equipe'; const can = (ev&&ev.equipes||[]).find(x=>nomeKey(x)===nomeKey(e)); return can || e.replace(/\s+/g,' '); }
 let kbIndex = -1;
 let _ultimoPct = {};
 function renderCheckinList(opts){
@@ -1920,7 +1962,10 @@ function renderCheckinList(opts){
   const nb = document.getElementById('navFaltam');
   if(nb){ nb.hidden = !(eventoId && cultoId && faltam>0); nb.textContent = faltam; }
 
+  const evAtual = loadConfig().eventos.find(e=>e.id===eventoId);
+  if(equipeAberta && !participantes.some(p=>grupoEquipe(p,evAtual)===equipeAberta)) equipeAberta = null;
   let filtered = participantes.filter(p=>{
+    if(equipeAberta && !q && grupoEquipe(p,evAtual)!==equipeAberta) return false;
     const feito = !!checkins[checkinKey(eventoId,cultoId,p.id)];
     if(filtroCheckin==='faltam' && feito) return false;
     if(filtroCheckin==='feitos' && !feito) return false;
@@ -1949,8 +1994,21 @@ function renderCheckinList(opts){
     return;
   }
 
+  listEl.classList.toggle('modo-equipe', !!equipeAberta && !q);
+  if(!q && !equipeAberta){
+    const grupos = {};
+    participantes.forEach(p=>{ const g = grupoEquipe(p,evAtual); (grupos[g] = grupos[g] || {n:0, f:0}); grupos[g].n++; if(checkins[checkinKey(eventoId,cultoId,p.id)]) grupos[g].f++; });
+    const ordem = (evAtual&&evAtual.equipes||[]);
+    const nomes = Object.keys(grupos).sort((a,b)=>{ const ia = ordem.indexOf(a), ib = ordem.indexOf(b); if(a==='Sem equipe') return 1; if(b==='Sem equipe') return -1; if(ia>=0||ib>=0) return (ia<0?99:ia)-(ib<0?99:ib); return a.localeCompare(b,'pt-BR'); });
+    listEl.innerHTML = `<div class="eq-grade">${nomes.map((g,i)=>{ const x = grupos[g], pc = Math.round(x.f/x.n*100), ok = x.f===x.n;
+      return `<button type="button" class="eq-tile ${ok?'ok':''}" data-eq="${escapeHtml(g)}" style="animation-delay:${i*30}ms"><span class="eq-nome">${escapeHtml(g)}</span><span class="eq-num"><b>${x.f}</b> de ${x.n} já retiraram</span><span class="eq-barra"><i style="width:${pc}%"></i></span>${ok?'<span class="eq-ok">✓ Todos</span>':`<span class="eq-falta">faltam ${x.n-x.f}</span>`}</button>`; }).join('')}</div>`;
+    listEl.querySelectorAll('[data-eq]').forEach(b=>b.addEventListener('click', ()=>{ equipeAberta = b.dataset.eq; kbIndex = -1; renderCheckinList(); window.scrollTo({top: listEl.getBoundingClientRect().top + scrollY - 90, behavior:'smooth'}); }));
+    return;
+  }
   const max = 400;
-  listEl.innerHTML = filtered.slice(0,max).map((p,i)=>{
+  const cab = (equipeAberta && !q) ? (()=>{ const tot = participantes.filter(p=>grupoEquipe(p,evAtual)===equipeAberta), f = tot.filter(p=>checkins[checkinKey(eventoId,cultoId,p.id)]).length;
+    return `<div class="eq-cab"><button type="button" class="eq-voltar" id="eqVoltar"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg> Todas as equipes</button><div class="eq-titulo"><b>${escapeHtml(equipeAberta)}</b><span>${f} de ${tot.length} já retiraram</span></div></div>`; })() : '';
+  listEl.innerHTML = cab + filtered.slice(0,max).map((p,i)=>{
     const key = checkinKey(eventoId,cultoId,p.id);
     const done = !!checkins[key];
     const sub = p.equipe ? `${escapeHtml(p.equipe)}${p.lider?' · líder '+escapeHtml(p.lider):''}` : 'Credencial';
@@ -1975,6 +2033,7 @@ function renderCheckinList(opts){
 
   if(kbIndex >= filtered.length) kbIndex = filtered.length-1;
   marcarKb();
+  const vol = document.getElementById('eqVoltar'); if(vol) vol.addEventListener('click', ()=>{ equipeAberta = null; kbIndex = -1; renderCheckinList(); });
 
   listEl.querySelectorAll('[data-action]').forEach(btn=>{
     btn.addEventListener('click', ev=>{
@@ -2206,6 +2265,7 @@ document.getElementById('btnConfirmarMerge').addEventListener('click', ()=>{
 document.getElementById('btnNovoEvento').addEventListener('click', ()=>{
   document.getElementById('fEventoNome').value='';
   modoNovoEvento();
+  _equipesForm = EQUIPES_PADRAO.slice(); desenharEquipesForm();
   document.getElementById('fDataIni').value=''; document.getElementById('fDataFim').value='';
   _cultosGerados = []; desenharGerados();
   document.getElementById('fEventoCartaz').value='';
@@ -2222,6 +2282,7 @@ document.getElementById('btnSalvarEvento').addEventListener('click', async ()=>{
   const config = loadConfig();
   const novo = { id: uid(), nome, cultos: [] };
   _cultosGerados.filter(c=>c.on).forEach(c=>novo.cultos.push({ id: uid(), label: c.label, data: c.data, turno: c.turno }));
+  novo.equipes = _equipesForm.slice();
   const fc = document.getElementById('fEventoCartaz').files[0];
   if(fc){ try{ novo.cartaz = await reduzirImagem(fc); }catch(e){ toast('Não consegui ler a imagem do cartaz'); } }
   config.eventos.push(novo);
@@ -2239,6 +2300,22 @@ function rotuloCulto(iso, turno){
   return `${DIAS_SEMANA[d.getDay()]}-${turno}, ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
 }
 
+
+/* ---------- equipes do evento ---------- */
+const EQUIPES_PADRAO = ['Louvor','Comunicação','Organização Geral','Apoio','Limpeza'];
+let _equipesForm = [];
+function desenharEquipesForm(){
+  const box = document.getElementById('eqEdit');
+  box.innerHTML = _equipesForm.map((e,i)=>`<span class="eq-chip">${escapeHtml(e)}<button type="button" data-rm="${i}" aria-label="Tirar ${escapeHtml(e)}">×</button></span>`).join('') || '<span class="hint" style="margin:0">Nenhuma equipe. O voluntário vai digitar o nome.</span>';
+  box.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click', ()=>{ _equipesForm.splice(+b.dataset.rm,1); desenharEquipesForm(); }));
+}
+function addEquipeForm(){
+  const i = document.getElementById('fEquipeNova'), v = i.value.trim().replace(/\s+/g,' ');
+  if(v && !_equipesForm.some(e=>nomeKey(e)===nomeKey(v))) _equipesForm.push(v);
+  i.value = ''; desenharEquipesForm(); i.focus();
+}
+document.getElementById('btnEquipeAdd').addEventListener('click', addEquipeForm);
+document.getElementById('fEquipeNova').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addEquipeForm(); } });
 /* ---------- edição de evento ---------- */
 let _editEv = null, _cultosOutros = [];
 function dataCulto(c){
@@ -2270,6 +2347,7 @@ function abrirEdicaoEvento(id){
   document.getElementById('btnSalvarEvento').textContent = 'Salvar alterações';
   document.getElementById('cultosGeradosDica').textContent = 'Toque num turno para ligar ou desligar. O número mostra quantos voluntários já marcaram aquele culto.';
   document.getElementById('fEventoNome').value = ev.nome;
+  _equipesForm = (ev.equipes || []).slice(); desenharEquipesForm();
   const datas = ev.cultos.map(dataCulto).filter(Boolean).sort();
   document.getElementById('fDataIni').value = datas[0] || '';
   document.getElementById('fDataFim').value = datas[datas.length-1] || '';
@@ -2299,6 +2377,7 @@ async function salvarEdicaoEvento(){
   const afetados = loadParticipantes().filter(p=>p.eventoId===ev.id && p.cultoIds && removidos.some(r=>p.cultoIds.includes(r.id))).length;
   if(removidos.length && afetados && !confirm(`${removidos.length===1?'O culto removido tem':'Os cultos removidos têm'} ${afetados} voluntário(s) inscrito(s). Eles deixam de aparecer no check-in desse culto. Continuar?`)) return;
   ev.nome = nome;
+  ev.equipes = _equipesForm.slice();
   ev.cultos = novos.sort((a,b)=>{ const da = dataCulto(a), db = dataCulto(b); if(da && db) return (da+ordemTurno(turnoCulto(a))).localeCompare(db+ordemTurno(turnoCulto(b))); return da ? -1 : db ? 1 : 0; });
   const fc = document.getElementById('fEventoCartaz').files[0];
   if(fc){ try{ ev.cartaz = await reduzirImagem(fc); }catch(e){ toast('Não consegui ler a imagem do cartaz'); } }

@@ -331,7 +331,13 @@ async function conversa(){
   }
   const prim = d.nome.split(' ')[0];
   d.trabalhaMvv = await perguntar({q: 'Que bom ter você conosco, ' + prim + '! Você trabalha no Ministério Verbo da Vida?', op: ['Sim', 'Não']});
-  d.equipe = await perguntar({q: 'Em qual equipe você irá servir durante a ' + EVENTO_NOME + '?', ph: 'Nome da equipe'});
+  const equipes = (evento.equipes || []).filter(Boolean);
+  if(equipes.length){
+    d.equipe = await perguntar({q: 'Em qual equipe você irá servir durante a ' + EVENTO_NOME + '?', op: [...equipes, 'Outra']});
+    if(d.equipe === 'Outra') d.equipe = await perguntar({q: 'Qual é o nome da equipe?', ph: 'Nome da equipe'});
+  } else {
+    d.equipe = await perguntar({q: 'Em qual equipe você irá servir durante a ' + EVENTO_NOME + '?', ph: 'Nome da equipe'});
+  }
   d.lider = await perguntar({q: 'Qual é o nome do líder dessa equipe?', ph: 'Nome do líder', cap: 'words'});
   const dias = await perguntar({q: 'Marque o(s) dia(s) em que você irá servir:', op: evento.cultos.map(c => c.label), check: true});
   d.cultoIds = dias.map(l => evento.cultos.find(c => c.label === l).id);
