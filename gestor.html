@@ -881,6 +881,11 @@
   .list.modo-equipe .btn-check{height:52px;font-size:16px;padding:0 22px;}
   .list.modo-equipe .btn-undo{height:52px;width:52px;}
   @media (max-width:860px){.eq-grade{grid-template-columns:1fr 1fr;padding:10px;gap:8px;}.eq-tile{padding:14px;}.eq-nome{font-size:17px;}.eq-num{font-size:13px;}.eq-falta,.eq-ok{position:static;}.eq-cab{gap:10px;padding:10px;}.eq-voltar{height:44px;padding:0 12px 0 8px;font-size:14px;}.eq-titulo b{font-size:18px;}}
+
+  .demo-faixa{position:sticky;top:0;z-index:200;padding:9px 16px;background:#f0b45a;color:#3b2410;font-size:13.5px;font-weight:600;text-align:center;}
+  .demo-faixa a{color:#3b2410;margin-left:10px;}
+  body:has(.demo-faixa) .appbar{top:38px;}
+  body:has(.demo-faixa) .sidebar{top:38px;height:calc(100dvh - 38px);}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style>
 </head>
@@ -1296,10 +1301,44 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ---------------- DATA LAYER (localStorage) ---------------- */
-const LS_CONFIG = 'lanches_config_v1';
-const LS_PARTICIPANTES = 'lanches_participantes_v1';
-const LS_CHECKINS = 'lanches_checkins_v1';
-const LS_HISTORICO = 'lanches_historico_v1';
+const DEMO = new URLSearchParams(location.search).has('demo');
+const _PFX = DEMO ? 'demo_' : '';
+const LS_CONFIG = _PFX+'lanches_config_v1';
+const LS_PARTICIPANTES = _PFX+'lanches_participantes_v1';
+const LS_CHECKINS = _PFX+'lanches_checkins_v1';
+const LS_HISTORICO = _PFX+'lanches_historico_v1';
+let _demoKids = [];
+/* ---------- modo demonstração: dados de exemplo, nada vai para o Firebase ---------- */
+if(DEMO){
+  const hoje = new Date(); hoje.setHours(12,0,0,0);
+  const iso = k=>{ const d = new Date(hoje); d.setDate(d.getDate()+k); return d.toISOString().slice(0,10); };
+  const DS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const rot = (k,t)=>{ const d = new Date(hoje); d.setDate(d.getDate()+k); return `${DS[d.getDay()]}-${t}, ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`; };
+  const slots = [[-1,'Noite'],[0,'Manhã'],[0,'Noite'],[1,'Manhã'],[1,'Noite'],[2,'Manhã']];
+  const cultos = slots.map(([k,t],i)=>({id:'dc'+i, label:rot(k,t), data:iso(k), turno:t}));
+  const equipes = [['Louvor',11,'Pr. André Lima'],['Comunicação',18,'Bruna Teles'],['Organização Geral',40,'Marcos Vieira'],['Apoio',25,'Cláudia Ramos'],['Limpeza',14,'Seu Josué']];
+  const PN = ['Ana','Bruno','Carla','Daniel','Elaine','Felipe','Gabriela','Henrique','Isabela','João','Karina','Lucas','Mariana','Natan','Olívia','Paulo','Queila','Rafael','Sara','Tiago','Úrsula','Vinícius','Wesley','Yasmin','Zacarias','Débora','Samuel','Rute','Ester','Davi','Miriam','Josué','Priscila','Elias','Lídia','Caleb','Noemi','Gideão','Raquel','Benjamim'];
+  const SN = ['Silva','Souza','Oliveira','Santos','Pereira','Lima','Costa','Ferreira','Almeida','Barbosa','Rocha','Cavalcante','Nascimento','Araújo','Gomes','Martins','Dias','Moura','Freitas','Ribeiro'];
+  let n = 0; const parts = [];
+  equipes.forEach(([eq,qt,lider])=>{ for(let i=0;i<qt;i++){ const nome = PN[n%PN.length]+' '+SN[(n*7+Math.floor(n/PN.length)*3)%SN.length]+(n%5===0?' '+SN[(n*3+1)%SN.length]:''); parts.push({id:'dp'+n, nome, equipe:eq, lider, eventoId:'demo', cultoIds:cultos.map(c=>c.id)}); n++; } });
+  // culto de hoje (Manhã ou Noite) com parte já retirada
+  const cHoje = new Date().getHours() >= 14 ? 'dc2' : 'dc1';
+  const ck = {}, hist = []; const agora = Date.now();
+  parts.forEach((p,i)=>{
+    const eqIdx = equipes.findIndex(e=>e[0]===p.equipe);
+    const taxa = [1, .6, .3, 0, .85][eqIdx];
+    if(((i*37)%100)/100 < taxa){ const t = new Date(agora - ((i*53)%55+1)*60000).toISOString(); ck[`demo__${cHoje}__${p.id}`] = t; hist.push({data:t, participante:p.nome, eventoId:'demo', cultoId:cHoje, acao:'checkin'}); }
+    ck[`demo__dc0__${p.id}`] = new Date(agora - 86400000).toISOString();
+  });
+  hist.sort((a,b)=>b.data.localeCompare(a.data));
+  localStorage.setItem(LS_CONFIG, JSON.stringify({eventos:[{id:'demo', nome:'Conferência de Homens (demonstração)', cultos, equipes:equipes.map(e=>e[0])}]}));
+  localStorage.setItem(LS_PARTICIPANTES, JSON.stringify(parts));
+  localStorage.setItem(LS_CHECKINS, JSON.stringify(ck));
+  localStorage.setItem(LS_HISTORICO, JSON.stringify(hist));
+  const F = [['Laura',3,'Feminino','Não','Sim','Lactose'],['Pedro',7,'Masculino','Sim','Não',''],['Davi',2,'Masculino','Não','Não',''],['Sofia',5,'Feminino','Não','Sim','Amendoim'],['Miguel',9,'Masculino','Não','Não',''],['Helena',11,'Feminino','Não','Não',''],['Arthur',4,'Masculino','Sim','Não',''],['Alice',6,'Feminino','Não','Não','']];
+  _demoKids = [0,3,8,20,33,47,61,80].map((pi,k)=>{ const p = parts[pi], f = F[k];
+    return {nome:p.nome, equipe:p.equipe, lider:p.lider, eventoId:'demo', departamentoInfantil:'Sim', filhos:[{nome:f[0]+' '+p.nome.split(' ').pop(), idade:String(f[1]), sexo:f[2], condicaoAtipica:f[3], condicoes:f[3]==='Sim'?['TEA (Transtorno do Espectro Autista)']:[], alergia:f[4], alergiaQual:f[5]}]}; });
+}
 
 function uid(){ return Math.random().toString(36).slice(2,10); }
 
@@ -1317,6 +1356,7 @@ let auth = null;
 let db = null;
 let _initErr = '';
 try{
+  if(DEMO) throw new Error('modo demonstração');
   if(typeof firebase === 'undefined') throw new Error('Scripts do Firebase não carregaram (sem internet, bloqueio de gstatic.com ou extensão/adblock).');
   firebase.initializeApp(firebaseConfig);
   try{ db = firebase.firestore(); }catch(e){ console.error(e); _initErr += 'Firestore: '+(e.code||e.message)+' '; }
@@ -1364,7 +1404,7 @@ function checkinKey(eventoId, cultoId, participanteId){
 
 /* ================= EXPERIÊNCIA (visual e interação) ================= */
 function matiz(nome){ let h=0; const s=nomeKey(nome||'?'); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%360; return h; }
-function iniciais2(nome){ const p=(nome||'?').trim().split(/\s+/); return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase(); }
+function iniciais2(nome){ const p=(nome||'?').replace(/[^\p{L}\s]/gu,' ').trim().split(/\s+/).filter(w=>w.length>1 || /\p{Lu}/u.test(w)); if(!p.length) p.push('?'); return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase(); }
 
 function contar(el, alvo){
   if(!el) return;
@@ -2755,6 +2795,12 @@ function downloadFile(filename, content){
 
 /* ---------------- INIT ---------------- */
 /* evento de exemplo removido: os eventos agora vêm do Firebase ou são criados em Cadastros > Eventos */
+if(DEMO){
+  inscricoesInfantil = _demoKids;
+  document.getElementById('modalLogin').style.display = 'none';
+  document.body.insertAdjacentHTML('afterbegin', '<div class="demo-faixa">Modo demonstração · voluntários de exemplo, nada aqui é salvo de verdade. Recarregue a página para começar de novo. <a href="gestor.html">Sair</a></div>');
+  setTimeout(()=>statusAoVivo(false,'Demonstração'), 0);
+}
 renderPainel();
 renderCheckinFilters();
 
